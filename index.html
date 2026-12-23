@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THIRD EYE // ACKOFF AUDIT</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#080a0f;--sf:#0e121a;--el:#141925;--ln:#1f2738;--la:#2e3b55;--tx:#e6edf7;--mu:#7c8aa3;--S:#64748b;--O:#22c55e;--D:#f59e0b;--B:#ef4444;--A:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--la) transparent}
+html,body{height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font:12px/1.4 system-ui,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;background:var(--el);border:1px solid var(--ln);border-radius:2px;padding:3px 7px}
+button{cursor:pointer}button:hover{border-color:var(--la)}button.on{border-color:var(--A);color:var(--A)}
+:focus-visible{outline:2px solid var(--A);outline-offset:-2px}
+header{height:42px;flex:none;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--sf);border-bottom:1px solid var(--ln);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+header,header button,header select{font-size:11px}
+.sp{flex:1}.m{font-family:var(--mono)}.mu{color:var(--mu)}
+.S{color:var(--S)}.O{color:var(--O)}.D{color:var(--D)}.B{color:var(--B)}.A{color:var(--A)}
+.pill{font:700 11px var(--mono);border:1px solid currentColor;border-radius:2px;background:none;padding:2px 6px}
+header #sys{font-size:13px}#sys.B{background:var(--B);color:var(--bg)}#sys.D{background:var(--D);color:var(--bg)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:285px minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}
+.nol main{grid-template-columns:minmax(0,1fr) 380px}.nol #L{display:none}
+#L,#C,#R{display:flex;flex-direction:column;min-width:0;min-height:0}
+#L,#R{background:var(--sf)}#L{border-right:1px solid var(--ln)}#R{border-left:1px solid var(--ln)}
+.sc{flex:1;min-height:0;overflow:auto}
+#q{margin:6px}.pad{padding:12px;color:var(--mu)}
+.lh{display:flex;align-items:center;gap:6px;width:100%;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:5px 8px;font-weight:700}
+.dot{width:8px;height:8px;background:currentColor;flex:none}
+.qr{display:grid;grid-template-columns:28px 8px minmax(0,1fr) auto;gap:0 6px;align-items:center;padding:3px 8px;cursor:pointer;border-left:3px solid transparent}
+.qr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xD{background:#f59e0b1c}.xB{background:#ef444430}.qr:hover{background:var(--el)}.qr.sel{border-left-color:var(--A);background:var(--el)}
+.bar{grid-column:3/5;height:2px;background:var(--ln)}.bar i{display:block;height:100%;background:currentColor}
+#C{position:relative}
+#tabs{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);display:flex;overflow:auto;z-index:1;white-space:nowrap}
+svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none;cursor:grab}
+#zm{position:absolute;left:6px;bottom:6px;display:flex;gap:2px}
+#V{flex:1;min-height:0;overflow:auto;margin-top:36px;padding:8px}
+text{font:13px var(--mono);fill:var(--tx);pointer-events:none}
+.n,.e{cursor:pointer}
+.n rect{fill:var(--sf);stroke:var(--la);vector-effect:non-scaling-stroke}
+.n.B rect,.n.D rect{stroke:currentColor}.n path{fill:currentColor}
+.e path{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+.e .hit{stroke:transparent;stroke-width:14}
+.e rect{fill:var(--bg);stroke:currentColor}
+.e text{fill:currentColor;font-weight:700;text-anchor:middle}
+.e.B path:not(.hit){stroke-width:4;stroke-dasharray:8 4}
+.e.hl path:not(.hit){stroke-width:5}.n.hl rect{stroke:var(--A);stroke-width:3}
+.dim{opacity:.15}.nolab .e rect,.nolab .e text{display:none}
+table{border-collapse:collapse}th,td{border:1px solid var(--ln);padding:4px 6px;text-align:left;vertical-align:top}
+.mx th{font:11px var(--mono);background:var(--sf);cursor:pointer}.mx td{text-align:center;color:var(--la)}
+.mx td.hit{font-size:16px;cursor:pointer;color:var(--tx)}.mx td.hit.O{color:var(--O)}.mx td.hit.D{color:var(--D)}.mx td.hit.B{color:var(--B)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.card{border:1px solid var(--ln);border-top:3px solid currentColor;background:var(--sf);padding:8px}
+.card>:not(.pill){color:var(--tx)}.card .mu{color:var(--mu)}.card table{width:100%;margin:6px 0}
+pre{font:11px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#ins{flex:55 1 0}#ins>div{padding:6px 10px;border-bottom:1px solid var(--ln)}
+h2{font-size:14px;margin:4px 0}h3{font-size:11px;color:var(--mu);margin-bottom:3px}
+.chip{font-family:var(--mono);margin:0 4px 4px 0;border-color:currentColor}
+.file{display:inline-block;font:11px var(--mono);border:1px solid var(--la);padding:1px 5px;margin:0 4px 4px 0}
+#pk{margin:6px;padding:7px;background:var(--A);border-color:var(--A);color:var(--bg);font-weight:800}
+#pk:disabled{background:var(--el);border-color:var(--ln);color:var(--mu);cursor:default}
+#rec{flex:45 1 0;min-height:0;display:flex;flex-direction:column;border-top:2px solid var(--la)}
+.rh{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:5px 6px;border-bottom:1px solid var(--ln)}
+.rh input{flex:1;min-width:70px}
+.lg{border-left:3px solid currentColor;border-bottom:1px solid var(--ln);padding:2px 6px;font:11px/1.5 var(--mono)}
+.lg summary{cursor:pointer;list-style:none}.lg summary::-webkit-details-marker{display:none}.lg span,.lg pre{color:var(--tx)}
+dialog{margin:auto;width:min(520px,94vw);max-height:94vh;overflow:auto;padding:14px;background:var(--sf);color:var(--tx);border:1px solid var(--la)}
+dialog::backdrop{background:#000b}
+dialog label{display:grid;grid-template-columns:130px 1fr;gap:6px;align-items:center;margin:5px 0;font-family:var(--mono)}
+dialog p{margin:8px 0}
+@media(max-width:1599px){.x{display:none}}
+@media(max-width:1199px){main{grid-template-columns:230px minmax(0,1fr) 300px}}
+@media(max-width:820px){main,.nol main{display:block;overflow:auto}#L,#C,#R{height:75vh}}
+</style>
+</head>
+<body>
+<header>
+<button data-act="left" aria-label="Toggle quantum tree">☰</button>
+<b>THIRD EYE<span class="x"> // ACKOFF AUDIT</span></b>
+<select id="ws" aria-label="Workspace"></select>
+<button id="sys" class="pill S" data-act="fault" title="Jump to first fault (F)">STANDBY</button>
+<span id="ec"></span><span id="pa"></span><span id="bu"></span>
+<span class="sp"></span><span id="loops"></span><span class="sp"></span>
+<span id="md" hidden></span>
+<select id="sim" aria-label="Simulate">
+<option value="">SIMULATE</option><option value="reset">Reset Standby</option><option value="nom">Replay Nominal Run</option><option value="e04">Inject E04 PnL Drift</option><option value="e03">Inject E03 URL Pointer Fault</option><option value="p19">Inject P19 Latency Spike</option>
+</select>
+<button data-act="probes">RUN PROBES</button>
+<button data-act="snap">COPY FULL SNAPSHOT</button>
+<button data-act="cfg">CONFIG</button>
+</header>
+<main>
+<section id="L"><input id="q" placeholder="Filter P01..P24, file, or edge..." aria-label="Filter quanta"><div class="sc" id="tree"></div></section>
+<section id="C">
+<div id="tabs"><button data-view="g">INTERACTION GRAPH</button><button data-view="m">CROSS-DEPENDENCY MATRIX</button><button data-view="p">ACTIVE EDGE PROBES</button></div>
+<svg id="g" viewBox="-10 30 850 540"><defs id="defs"></defs><g id="gg"></g><g id="fx"></g></svg>
+<div id="V" hidden></div>
+<div id="zm"><button data-act="zin">+</button><button data-act="zout">−</button><button data-act="fit">FIT</button><button data-act="lab">LABELS</button></div>
+</section>
+<section id="R">
+<div class="sc" id="ins"></div>
+<button id="pk" data-act="packet">COPY AI REPAIR PACKET</button>
+<div id="rec">
+<div class="rh"><b>FLIGHT RECORDER</b><span class="m mu" id="cnt"></span><span class="sp"></span><button id="pause" data-act="pause">PAUSE</button><button data-act="clr">CLEAR</button><button data-f="ALL">ALL</button><button data-f="ERR">ERR/DRIFT</button><button data-f="SEL">SELECTED</button><input id="s" placeholder="Search events" aria-label="Search events"></div>
+<div class="sc" id="log"></div>
+</div>
+</section>
+</main>
+<dialog id="cfg"><h2>Config vault</h2><div id="fields"></div>
+<p class="D">Stored unencrypted in this browser. All Pages sites under one github.io username share this storage. Use a read-only, fine-grained PAT.</p>
+<button data-act="save">SAVE TO LOCALSTORAGE</button> <button data-act="clear">CLEAR VAULT</button> <button data-act="export">EXPORT WORKSPACE JSON</button> <button data-act="close">CLOSE</button></dialog>
+<script>
+/* THIRD EYE. Adapter writes (update*, setProbeResult, ingestEvent) target workspace 'fft'
+   unless the patch/event sets .workspace. Probe ids: pointer, commit, telemetry, latency, liveness. */
+(()=>{'use strict';
+// id|name|x|y|w|description|files
+const N=`S1|Q Controller APK|270|50|180|888znq/Q Android APK: Kotlin dual-WebView host, LocalRepoCache RAM mirror, DevHubClient, AiWebBridge, PatchOrchestrator, AUTO_TEST receiver.|DevHubClient.kt,AiWebBridge,PatchOrchestrator,LocalRepoCache
+S2|Claude Web DOM|0|50|180|Reasoning oracle inside Q's WebView, coupled by DOM selectors and the text contracts READY, ===PULL===, ===SPLIT===, ===END_PATCH===.|AiWebBridge
+S3|FFTBOT Render Live|560|50|260|888znq/FFTBOT Node.js trading server: /ping, /status, /trade, /dev/api/apply, /dev/api/push, /dev/api/rollback.|src/devpatch.js
+S4|DEV_HUB Ledger|270|470|180|DEV_HUB v4.1 Apps Script: LIVE_STATE, TRADES_LOG, DAILY_HISTORY, PATCH_AUDIT, REPO_MANIFEST, Drive mirror, fallback patcher, 5m and daily cron.|DEV_HUB v4.1
+S5|GitHub·Firebase·Deriv|560|470|260|Durable truth: GitHub main history, Firebase RTDB boot secrets, Deriv WebSocket feed.|GitHub main,Firebase RTDB,Deriv WS
+S6|PC Toolchain|0|470|180|Windows 11 bare-metal build, test and deploy scripts.|q-dev.ps1,q-autotest.ps1,devhub-deploy.ps1`;
+// id|from|to|bidirectional|budgetMs|path|badgeX|badgeY|label|invariant|failureSig|files
+const E=`E01|S5|S3|0|3000|M590 470V126|590|180|Firebase Boot Secret Hydration|GITHUB_TOKEN syncs on Render start in under 3000ms|Missing token, pushes fail silently. Gate push on hydration|Firebase RTDB
+E02|S5|S3|0|0|M655 470V126|655|250|Deriv WS Market and Trade Feed|UTC_DAY balance and trades stream is live|bal:null or empty trades. Wait for warm socket|Deriv WS
+E03|S1|S4|1|0|M340 126V470|340|290|Q ↔ DEV_HUB Contract|Pinned deployment URL, ?action=prompt, specs= slice, body.payload unwrap, open_no_key auth|Pointer drift or payload shape mismatch. Re-pin URL|DevHubClient.kt
+E04|S3|S4|1|0|M560 110L430 470|495|290|5m Cron Telemetry and PnL Parity|/trade equals HotCache 1:1 per UTC_DAY including MG Step|PnL or MG Step delta. Check Sheet '@' text format|pollFftbotLive_,/trade
+E05|S1|S2|1|0|M270 88H180|225|88|AI DOM Automation Bridge|Inject, send, INFO vs PATCH stream watch, explicitEnd=true|Selector change or truncated stream|AiWebBridge
+E06|S1|S3|0|250|M450 88H560|505|88|Direct Fast-Path Plane|/trade under 250ms; apply under 400ms E2E and 40ms server; graph=0ms|Latency over budget. Profile apply stages|src/devpatch.js,/dev/api/apply
+E07|S3|S5|0|5000|M785 126V470|785|390|Async BG GitHub Commit|Non-blocking persistence under 5000ms with SHA conflict guard|409 SHA drift or restart race|/dev/api/push
+E08|S5|S3|0|0|M720 470V126|720|320|Tier 1 Auto-Redeploy Loop|main webhook, Render rebuild, lastRestartEpoch advances|Epoch stuck. Check webhook and rollback guard|/dev/api/rollback
+E09|S4|S5|1|0|M450 508H560|505|508|Mirror and Fallback Sync|GitHub tree = Drive mirror = REPO_MANIFEST, prev_blob_sha kept|Manifest SHA mismatch. Re-sync tree|REPO_MANIFEST
+E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|Meta-Deploy Pipeline (S1 and S4)|clasp pinned deploy with one doGet; Gradle build and ADB AUTO_TEST|Unpinned version or E2E failure|devhub-deploy.ps1,q-dev.ps1`;
+// id|loop|label|node|edge|budgetMs (0 = none given)|upstream|crossDeps|files|invariant|failureSig
+const P=`P01|1|Render Process Boot|S3|E01|0||P21|boot_id,lastRestartEpoch|lastRestartEpoch advances only on an intended restart|Ephemeral disk wipe reverts files. Confirm BG push landed
+P02|1|Firebase Key Hydration|S3|E01|3000|P01|P21|GITHUB_TOKEN,Firebase RTDB|GITHUB_TOKEN loaded before first push|Missed async load breaks P21 silently. Gate on token
+P03|1|Deriv WS Connect|S3|E02|0|P01|P11,P12|Deriv WS|Balance non-null and trades loaded before /trade is trusted|Cold WS returns bal:null. Hold parity until warm
+P04|1|Q WebViews + AUTO_TEST|S1|E10|0|||AUTO_TEST receiver|Both WebViews and receiver ready before intents|Broadcast dropped. Check receiver registration
+P05|1|LocalRepoCache Pre-Warm|S1|E06|0|P04|P19|LocalRepoCache,public/index.html|RAM mirror byte-equals live public/index.html|Stale RAM breaks P19 anchor. Re-warm
+P06|2|Q → ?action=prompt|S1|E03|0|P04|E03|DevHubClient.kt|DevHubClient URL equals live clasp deployment ID|URL pointer drift. Align with pinned deploy
+P07|2|buildFirstPromptPack_|S4|E03|0|P06||buildFirstPromptPack_,HotCache|MAP (300s cache) and HotCache assembled in full|Stale or partial pack. Invalidate MAP cache
+P08|2|DOM Inject + Send|S1|E05|0|P07|E05|AiWebBridge|Textarea and Send selectors resolve|Claude UI changed. Update selectors
+P09|2|READY Confirmation|S2|E05|0|P08||AiWebBridge|Stream contains READY; button turns RED to CYAN|Button stays RED. Inspect stream capture
+P10|3|Intent Classifier|S1|E05|0|P09||PatchOrchestrator|TRADE QUERY and CODE PATCH route separately|Misroute. Check classifier rules
+P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,PatchOrchestrator|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
+P12|3|5m Cron pollFftbotLive_|S4|E04|0|P03|E04|pollFftbotLive_,LIVE_STATE|Date cells stay text via setNumberFormat('@')|Sheets Date coercion corrupts parity. Format before write
+P13|3|Daily Rollup 05:35 IST|S4|E04|0|P12||DAILY_HISTORY|Rollup aligned to the UTC_DAY boundary|Trades in wrong day. Use UTC day keys
+P14|3|INFO Reply Capture|S1|E05|0|P10||AiWebBridge|Only nodes beyond base count are read|Stale reply captured. Reset base before send
+P15|4|RAM Auto-Slice 4800c|S1|E06|20|P10,P05|P19|LocalRepoCache|Slice bytes equal Render disk|Byte parity lost, anchor misses. Resync
+P16|4|3-in-1 Payload Builder|S1|E05|0|P15||PatchOrchestrator|Prompt + numbered slice + ===SPLIT=== contract|Contract marker missing. Rebuild payload
+P17|4|PATCH Mode Capture|S2|E05|0|P16||AiWebBridge|explicitEnd=true on ===END_PATCH===|Truncated patch. Wait for end marker
+P18|4|Tier 2 / Tier 1 Router|S1|E06|0|P17||PatchOrchestrator|public/* autoPush:false; .js autoPush:true|Wrong tier: lost or double deploy
+P19|4|Render /dev/api/apply|S3|E06|40|P18|P20|src/devpatch.js,/dev/api/apply|scan=3 guard=15 graph=0 write=5|No duplicate check or cold graph. Profile stages
+P20|4|RAM Patch + Reload|S1|E06|400|P19|P15,P19|LocalRepoCache|RAM updated with every applied patch|2nd consecutive patch fails. Update RAM first
+P21|4|Async /dev/api/push|S3|E07|5000|P19,P02|P23|/dev/api/push|Commit lands with matching SHA|Restart race or 409 SHA drift. Refetch and retry
+P22|5|Fallback CODE_PATCH|S4|E03|0|P18,P06|E03|CODE_PATCH,PATCH_AUDIT|body.payload unwrapped; open_no_key POST auth|Payload undefined or POST rejected. Unwrap body.payload
+P23|5|Redeploy Poll + ROLLBACK|S3|E08|0|P21,P22|P01,E09|/dev/api/rollback,REPO_MANIFEST|lastRestartEpoch advances; prev_blob_sha valid|Unsafe rollback. Verify prev_blob_sha
+P24|5|PC Toolchain Deploy|S6|E10|0|||devhub-deploy.ps1,q-dev.ps1,q-autotest.ps1|clasp pinned @ver with one doGet; logcat -c before test|Unpinned deploy or stale log pass`;
+const SN=`S1|Subsystem A|0|250|180|Placeholder. Define this subsystem in WORKSPACES.|
+S2|Subsystem B|560|250|260|Placeholder. Define this subsystem in WORKSPACES.|`,
+SE=`E01|S1|S2|1|0|M180 288H560|370|288|Placeholder contract|Define the contract for this interaction|Not declared|`;
+const WORKSPACES={fft:{name:'FFTBOT + Q Pipeline',nodes:N,edges:E,quanta:P},extos:{name:'EXTOS / Vani Studio',nodes:SN,edges:SE,quanta:''},drvbot:{name:'DRVBOT Bridge',nodes:SN,edges:SE,quanta:''}};
+const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','RAM slice <30ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200']];
+const WORD={S:'STANDBY',O:'NOMINAL',D:'DRIFT',B:'BROKEN'},TYPE={S:'NODE',E:'EDGE',P:'QUANTUM'},LV={INFO:'A',OK:'O',DRIFT:'D',ERR:'B'},KEY='third_eye_config_v1';
+const F='firebaseDbUrl,firebaseAuth,renderUrl,devHubUrl,githubOwner,githubRepo,clientRepo,githubPat,pollIntervalSec'.split(',');
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const j=v=>typeof v==='string'?v:JSON.stringify(v,null,1)??'';
+const TF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
+const ist=t=>{const d=new Date(t??Date.now());return isNaN(d)?String(t):TF.format(d)};
+const K=s=>/^(B|FAULT|ERR)/i.test(s)?'B':/^(D|WARN|LATENCY)/i.test(s)?'D':/^(O|NOMINAL)/i.test(s)?'O':'S';
+const rows=s=>s?s.split('\n').map(l=>l.split('|')):[],list=s=>s?s.split(','):[];
+function fresh(key){const c=WORKSPACES[key];return{id:key,name:c.name,
+nodes:rows(c.nodes).map(([id,name,x,y,wd,desc,f])=>({id,name,x:+x,y:+y,w:+wd,desc,files:list(f),status:'S',meta:{},version:'',lastSeenIst:''})),
+edges:rows(c.edges).map(([id,from,to,bi,b,d,bx,by,label,invariant,failureSig,f])=>({id,from,to,bi:+bi,budgetMs:+b,d,bx:+bx,by:+by,label,invariant,failureSig,files:list(f),status:'S',latencyMs:null,badgeText:'',diff:null,lastError:null,updated:''})),
+quanta:rows(c.quanta).map(([id,l,label,node,edge,b,u,x,f,invariant,failureSig])=>({id,loop:'L'+l,label,node,edge,budgetMs:+b,lastMs:null,status:'S',upstream:list(u),crossDeps:list(x),files:list(f),invariant,failureSig,lastPayload:null,lastError:null,updated:''})),
+probes:Object.fromEntries(PROBES.map(([k])=>[k,{status:'S',summary:'',expected:null,actual:null,delta:null,checkedAtIst:''}])),logs:[]}}
+const db={};for(const k in WORKSPACES)db[k]=fresh(k);
+let w=db.fft,mode='STANDBY',sel=null,loop='ALL',view='g',filt='ALL',paused=false,frozen=[],due=0,shown=null,drag=null,timers=[];
+const FIT={x:-10,y:30,w:850,h:540};let vb={...FIT};
+const probeFns=[],saveFns=[],folded=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const byId=(a,id)=>a.find(x=>x.id===id),ent=id=>byId(w.nodes,id)||byId(w.edges,id)||byId(w.quanta,id);
+const ends=e=>e.id==='E10'?['S6','S1','S4']:[e.from,e.to];
+const worst=a=>['B','D','S'].find(k=>a.some(x=>x.status===k))||'O';
+const bad=()=>{for(const k of'BD')for(const a of[w.edges,w.quanta,w.nodes]){const x=a.find(i=>i.status===k);if(x)return x}};
+function sys(){const b=bad(),p=Object.values(w.probes);if(b?.status==='B'||p.some(x=>x.status==='B'))return'B';if(b||p.some(x=>x.status==='D'))return'D';return w.edges.every(e=>e.status==='O')?'O':'S'}
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const red=s=>{const c=cfg();for(const v of[c.githubPat,c.firebaseAuth])if(v)s=s.split(v).join('[REDACTED]');return s.replace(/gh[pousr]_\w+|github_pat_\w+|AIza[\w-]{20,}/g,'[REDACTED]')};
+const paint=()=>{due||=requestAnimationFrame(render)};
+const put=(el,h)=>{el._h!==h&&(el.innerHTML=el._h=h)};
+
+function hits(id){const s=new Set(),edge=x=>{const e=byId(w.edges,x);e&&(s.add(x),ends(e).forEach(n=>s.add(n)))},hit=x=>{s.add(x);edge(x);const q=byId(w.quanta,x);q&&(s.add(q.node),edge(q.edge))};
+hit(id);
+if(id[0]==='S')w.edges.filter(e=>ends(e).includes(id)).forEach(e=>hit(e.id));
+else w.quanta.filter(q=>q.id===id||q.edge===id).forEach(q=>[...q.upstream,...q.crossDeps].forEach(hit));
+return s}
+function loopSet(){const s=new Set();for(const q of w.quanta)if(q.loop===loop){s.add(q.node).add(q.edge);const e=byId(w.edges,q.edge);e&&ends(e).forEach(n=>s.add(n))}return s}
+const ms=v=>v>=1e4?Math.round(v/1e3)+'s':v+'ms';
+const badge=e=>e.id+' · '+(e.badgeText||(e.latencyMs!=null?ms(e.latencyMs):'--'));
+function graph(){const rs=sel?hits(sel):loop!=='ALL'?loopSet():null,cls=x=>x.status+(rs&&!rs.has(x.id)?' dim':'')+(sel===x.id?' hl':'');
+return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
++w.nodes.map(n=>`<g class="n ${cls(n)}" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x} ${n.y}h6v76h-6z"/><text x="${n.x+13}" y="${n.y+22}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+13}" y="${n.y+43}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+13}" y="${n.y+64}" style="fill:currentColor">${WORD[n.status]}</text></g>`).join('')}
+function tree(){const f=$('q').value.trim().toLowerCase();return['Boot & Pre-Warm','Session Init','Telemetry Parity','Hot-Apply + Push','Server Patch & Meta'].map((title,i)=>{const L='L'+(i+1),all=w.quanta.filter(q=>q.loop===L);if(!all.length||loop!=='ALL'&&loop!==L)return'';
+const hit=all.filter(q=>[q.id,q.label,q.edge,...q.files].join(' ').toLowerCase().includes(f));if(!hit.length)return'';
+return`<button class="lh" data-fold="${L}"><i class="dot ${worst(all)}"></i>${L} ${title}<span class="sp"></span><span class="m">${all.filter(q=>q.status==='O').length}/${all.length}</span></button>`+(folded.has(L)&&!f?'':hit.map(q=>{const over=q.budgetMs&&q.lastMs>q.budgetMs;return`<div class="qr ${'DB'.includes(q.status)?'x'+q.status:''} ${sel===q.id?'sel':''}" data-id="${q.id}" tabindex="0" title="${esc(q.label)}: ${WORD[q.status]}"><b class="m">${q.id}</b><i class="dot ${q.status}"></i><span>${esc(q.label)}</span><span class="m ${over?'D':'mu'}">${esc(q.lastMs??'--')}${q.budgetMs?' / '+q.budgetMs:''}ms</span>${q.budgetMs?`<div class="bar ${q.status}"><i style="width:${Math.min(100,(+q.lastMs||0)/q.budgetMs*100)}%"></i></div>`:''}</div>`}).join(''))}).join('')||'<p class="pad">No quanta to show. Clear the filter or pick FFTBOT + Q Pipeline.</p>'}
+function deps(x){if(x.id[0]==='P')return[x.upstream,x.crossDeps,x.files];
+const isE=x.id[0]==='E',qs=w.quanta.filter(q=>(isE?q.edge:q.node)===x.id);
+const above=isE?[x.from,...qs.map(q=>q.id)]:w.edges.filter(e=>(e.bi?ends(e):ends(e).slice(1)).includes(x.id)).map(e=>e.id);
+return[above,[...new Set(qs.flatMap(q=>q.crossDeps))],x.files]}
+const live=x=>x.diff??x.lastError??x.lastPayload??(x.meta&&Object.keys(x.meta).length?x.meta:null);
+function inspect(){const x=sel&&ent(sel);if(!x)return'<p class="pad">Select a node, edge or quantum.<br>Keys: F first fault, 1–5 loop, 0 all, / search, Esc clear.</p>';
+const[above,cross,files]=deps(x),d=live(x),at=x.lastSeenIst||x.updated,
+chips=(a,c)=>a.map(i=>`<button class="chip ${c}" data-id="${esc(i)}">${esc(i)}</button>`).join('')||'<span class="mu">none</span>',
+sec=(h,b)=>`<div><h3>${h}</h3>${b}</div>`;
+return`<div><span class="pill A">${TYPE[sel[0]]}</span> <b class="m">${sel}</b> <span class="pill ${x.status}">${WORD[x.status]}</span><h2>${esc(x.label||x.name)}</h2><span class="m mu">${at?'updated '+esc(at)+' IST':'never updated'}</span></div>`
++sec('Contract invariant',esc(x.invariant||x.desc))
++sec('Live diff',d==null?`<span class="mu">${x.status==='O'?'Contract holding, no diff':'No live data yet'}</span>`:d.expected!==undefined?`<pre class="O">expected  ${esc(j(d.expected))}</pre><pre class="B">actual    ${esc(j(d.actual))}</pre>`:`<pre>${esc(j(d))}</pre>`)
++sec('Failure signature and fix hint',esc(x.failureSig||'Not declared'))
++sec('Upstream dependencies',chips(above,'A'))
++sec('Cross-dependencies and hidden couplings',chips(cross,'D'))
++sec('Responsible files',files.map(f=>`<span class="file">${esc(f)}</span>`).join('')||'<span class="mu">none</span>')}
+function matrix(){const src=w.quanta.filter(q=>q.crossDeps.length);if(!src.length)return'<p class="pad">No couplings declared for this workspace.</p>';
+const tg=[...new Set(src.flatMap(q=>q.crossDeps))].sort();
+return`<p class="mu">Each row silently couples to the marked column. Click ■ to inspect the target.</p><table class="mx"><tr><th>source \\ breaks</th>${tg.map(t=>`<th data-id="${t}">${t}</th>`).join('')}</tr>${src.map(q=>`<tr><th data-id="${q.id}" title="${esc(q.failureSig)}">${q.id} ${esc(q.label)}</th>${tg.map(t=>q.crossDeps.includes(t)?`<td class="hit ${ent(t)?.status}" data-id="${t}" title="${q.id} → ${t}">■</td>`:'<td>·</td>').join('')}</tr>`).join('')}</table>`}
+const probeCards=()=>`<div class="cards">${PROBES.map(([k,title,cmp])=>{const p=w.probes[k];return`<div class="card ${p.status}"><b>${title}</b> <span class="pill">${WORD[p.status]}</span><div class="mu">${cmp}</div><div>${esc(p.summary||'Awaiting probe')}</div><table>${['expected','actual','delta'].map(f=>`<tr><th>${f}</th><td><pre>${esc(p[f]==null?'--':j(p[f]))}</pre></td></tr>`).join('')}</table><div class="m mu">checked ${esc(p.checkedAtIst||'--')}</div></div>`}).join('')}</div>`;
+
+const match=l=>{const f=$('s').value.toLowerCase();return(filt==='ALL'||(filt==='ERR'?l.level==='ERR'||l.level==='DRIFT':[l.quantumId,l.edgeId,l.nodeId].includes(sel)))&&(!f||JSON.stringify(l).toLowerCase().includes(f))};
+const row=l=>`<details class="lg ${LV[l.level]||'A'}"><summary>${esc(ist(l.ts))} <b>${esc(l.level)}</b> ${[l.quantumId,l.edgeId].filter(Boolean).map(i=>'['+esc(i)+']').join(' ')} ${l.ms!=null?esc(l.ms)+'ms':''} <span>${esc(l.msg)}</span></summary><pre>${esc(j(l))}</pre></details>`;
+function logFull(){$('log').innerHTML=(paused?frozen:w.logs).filter(match).slice(-200).reverse().map(row).join('')||'<p class="pad">No events yet. Use SIMULATE or mount a live adapter.</p>'}
+function logAdd(l){if(paused||!match(l))return;const box=$('log');box.querySelector('p.pad')?.remove();box.insertAdjacentHTML('afterbegin',row(l));box.children.length>200&&box.lastElementChild.remove()}
+function setPause(v){paused=v;frozen=v?[...w.logs]:[];$('pause').textContent=v?'RESUME':'PAUSE';$('pause').classList.toggle('on',v);logFull()}
+
+function render(){due=0;const st=sys(),b=bad(),chip=(id,t,s)=>{$(id).textContent=t;$(id).className='pill '+s};
+chip('sys',(st==='B'?'FAULT':WORD[st])+(b?' '+b.id:''),st);
+const idle=w.edges.every(e=>e.status==='S');
+chip('ec',`EDGES ${idle?'--':w.edges.filter(e=>e.status==='O').length}/${w.edges.length}`,worst(w.edges));
+const par=worst(['pointer','commit','telemetry'].map(k=>w.probes[k]));
+chip('pa','PARITY: '+{S:'--',O:'OK',D:'DRIFT',B:'FAIL'}[par],par);
+const timed=w.quanta.filter(q=>q.budgetMs&&q.lastMs!=null),over=timed.filter(q=>q.lastMs>q.budgetMs).length;
+chip('bu','BUDGET: '+(!timed.length?'--':over?over+' OVER':'OK'),!timed.length?'S':over?'D':'O');
+$('md').hidden=mode==='STANDBY';chip('md',mode==='SIMULATION'?'SIM DATA':mode,mode==='LIVE'?'A':'D');
+document.querySelectorAll('[data-view],[data-loop],[data-f]').forEach(x=>{const d=x.dataset;x.classList.toggle('on',d.view===view||d.loop===loop||d.f===filt)});
+const a=document.activeElement,held=a?.classList.contains('qr')&&a.dataset.id;
+put($('tree'),tree());held&&$('tree').querySelector(`[data-id="${held}"]`)?.focus({preventScroll:true});
+const g=view==='g';$('g').style.display=g?'':'none';$('V').hidden=g;$('zm').hidden=!g;
+g?put($('gg'),graph()):put($('V'),view==='m'?matrix():probeCards());
+put($('ins'),inspect());$('pk').disabled=!(sel&&ent(sel));$('cnt').textContent=w.logs.length;
+if(filt==='SEL'&&shown!==sel){shown=sel;logFull()}}
+
+const svgEl=n=>document.createElementNS($('g').namespaceURI,n);
+function pulse(id,k){const e=byId(w.edges,id);if(!e||document.hidden||view!=='g'||calm.matches)return;
+const p=svgEl('path'),c=svgEl('circle');p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');c.setAttribute('r',7);c.style.fill=`var(--${k})`;$('fx').append(p,c);
+const len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/450),pt=p.getPointAtLength(n*len);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);n<1?requestAnimationFrame(step):(p.remove(),c.remove())})(performance.now())}
+function ingest(ev={}){const t=db[ev.workspace]||db.fft,l={ts:ev.ts??Date.now(),level:String(ev.level||'INFO').toUpperCase(),loop:ev.loop,quantumId:ev.quantumId,edgeId:ev.edgeId,nodeId:ev.nodeId,ms:ev.ms,msg:ev.msg||'',payload:ev.payload};
+t.logs.push(l);t.logs.length>2000&&t.logs.splice(0,500);
+if(t===w){logAdd(l);l.edgeId&&pulse(l.edgeId,LV[l.level]||'A')}paint()}
+const note=(msg,level='INFO')=>ingest({level,msg,workspace:w.id});
+function up(kind,id,p={}){const x=byId((db[p.workspace]||db.fft)[kind],id);if(!x)return false;Object.assign(x,p,{id});p.status!=null&&(x.status=K(p.status));x.updated=ist();paint();return true}
+function setProbe(k,r={}){const p=(db[r.workspace]||db.fft).probes[k];if(!p)return false;Object.assign(p,r);r.status!=null&&(p.status=K(r.status));p.checkedAtIst=r.checkedAtIst||ist();paint();return true}
+const safe=(f,arg)=>{const fail=e=>note('Adapter error: '+(e?.message||e),'ERR');try{f(arg)?.catch?.(fail)}catch(e){fail(e)}};
+function trigger(){probeFns.length?probeFns.forEach(f=>safe(f,api.getState())):note('RUN PROBES: no live adapter mounted')}
+
+const refLine=i=>{const y=ent(i);return y?`- ${i} [${WORD[y.status]}] ${y.label||y.name}`:'- '+i};
+const evLine=l=>`${ist(l.ts)} ${l.level} ${l.quantumId||''} ${l.edgeId||''} ${l.msg}`;
+function packet(_,id){const x=id&&ent(id);if(!x)return'';const[above,cross,files]=deps(x),near=[id,...above,...cross];
+const all=new Set([...files,...near.flatMap(i=>ent(i)?.files||[])]);
+const failing=PROBES.filter(([k])=>'DB'.includes(w.probes[k].status)).map(([k])=>({probe:k,...w.probes[k]}));
+return red(`<AI_REPAIR_PACKET workspace="${w.name}" type="${TYPE[id[0]]}" id="${id}" status="${WORD[x.status]}" data="${mode}" generated="${ist()} IST">
+TITLE: ${x.label||x.name}
+CONTRACT_INVARIANT: ${x.invariant||x.desc}
+FAILURE_SIGNATURE: ${x.failureSig||'n/a'}
+UPSTREAM:
+${above.map(refLine).join('\n')||'- none'}
+CROSS_DEPENDENCIES:
+${cross.map(refLine).join('\n')||'- none'}
+TARGET_FILES: ${[...all].join(', ')||'n/a'}
+LIVE_DIFF: ${JSON.stringify(live(x))}
+FAILING_PROBES: ${JSON.stringify(failing)}
+RECENT_EVENTS:
+${w.logs.filter(l=>[l.quantumId,l.edgeId,l.nodeId].some(i=>i&&near.includes(i))).slice(-12).map(evLine).join('\n')||'- none'}
+TASK: Find the root cause of the broken interaction. Change only what is needed and keep the invariant.
+</AI_REPAIR_PACKET>`)}
+const snapshot=()=>red(`THIRD EYE SNAPSHOT | ${w.name} | ${WORD[sys()]} | mode=${mode} | ${ist()} IST
+EDGES
+${w.edges.map(e=>`${badge(e)} [${WORD[e.status]}] ${e.label}`).join('\n')}
+NODES
+${w.nodes.map(n=>`${n.id} [${WORD[n.status]}] ${n.name} ${n.version}`).join('\n')}
+QUANTA NOT NOMINAL
+${w.quanta.filter(q=>q.status!=='O').map(q=>`${q.id} [${WORD[q.status]}] ${q.lastMs??'--'}ms ${q.label}`).join('\n')||'none'}
+PROBES
+${JSON.stringify(w.probes)}
+RECENT EVENTS
+${w.logs.slice(-30).map(evLine).join('\n')||'none'}`);
+function copy(text,btn){const label=btn.textContent,done=()=>{btn.textContent='COPIED ✓';setTimeout(()=>btn.textContent=label,900)},
+fallback=()=>{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy')&&done();t.remove()};
+navigator.clipboard?navigator.clipboard.writeText(text).then(done,fallback):fallback()}
+
+// Simulation: local sample values only
+const NOM={E01:1800,E02:420,E03:610,E04:900,E05:80,E06:150,E07:2900,E08:95000,E09:4100,E10:70000};
+const okQ=(q,i)=>Object.assign(q,{status:'O',lastMs:q.budgetMs?Math.round(q.budgetMs*.6):30+i*37%240,lastError:null,lastPayload:{simulated:true},updated:ist()});
+const okE=e=>Object.assign(e,{status:'O',latencyMs:NOM[e.id],badgeText:e.id==='E04'?'Δ$0.00':'',diff:null,lastError:null,updated:ist()});
+function allOk(W){W.edges.forEach(okE);W.nodes.forEach(n=>Object.assign(n,{status:'O',version:'sim-a1b2c3',lastSeenIst:ist()}));
+const t={balance:1042.5,trades:18,netPnl:12.4,mgStep:1};
+[['pointer','Q URL matches live deployment','@41','@41','none'],['commit','HEAD, boot and manifest match','a1b2c3d','a1b2c3d','none'],['telemetry','Trade data matches HotCache',t,t,'Δ$0.00'],['latency','All budgets met','within budget','slice 12, apply 24, hot-apply 240, push 3000 ms','0 over'],['liveness','Sync fresh, ping 200','age <10m, 200','age 3m, 200','none']]
+.forEach(([k,summary,expected,actual,delta])=>setProbe(k,{status:'O',summary,expected,actual,delta}))}
+function reset(m='STANDBY'){timers.forEach(clearTimeout);timers=[];w=db.fft=fresh('fft');$('ws').value='fft';mode=m;sel=null;setPause(false);paint()}
+const baseline=()=>{reset('SIMULATION');w.quanta.forEach(okQ);allOk(w)};
+const SIM={reset:()=>reset(),
+nom(){reset('SIMULATION');const W=w;W.quanta.forEach((q,i)=>timers.push(setTimeout(()=>{okQ(q,i);okE(byId(W.edges,q.edge));ingest({level:'OK',loop:q.loop,quantumId:q.id,edgeId:q.edge,nodeId:q.node,ms:q.lastMs,msg:q.label,payload:{simulated:true}})},i*80)));
+timers.push(setTimeout(()=>{allOk(W);ingest({level:'OK',msg:'Nominal run complete (simulated)'})},W.quanta.length*80+100))},
+e04(){baseline();const d={expected:{netPnl:12.4,mgStep:1},actual:{netPnl:8.2,mgStep:2}};
+up('edges','E04',{status:'D',badgeText:'Δ$4.20',diff:d});up('quanta','P12',{status:'D',lastError:d});
+setProbe('telemetry',{status:'D',summary:'HotCache disagrees with /trade',...d,delta:'Δ$4.20, MG step +1'});
+ingest({level:'DRIFT',loop:'L3',quantumId:'P12',edgeId:'E04',msg:'PnL drift Δ$4.20: /trade vs HotCache',payload:d});pick('E04')},
+e03(){baseline();const d={expected:'pinned deployment @41 (live)',actual:'DevHubClient.kt points to @38'};
+up('edges','E03',{status:'B',badgeText:'PTR @38≠@41',diff:d});up('quanta','P06',{status:'B',lastError:d});['P07','P08','P09'].forEach(i=>up('quanta',i,{status:'S',lastMs:null}));
+setProbe('pointer',{status:'B',summary:'Every node is green, but the system is broken: Q calls an old deployment',...d,delta:'3 versions behind'});
+ingest({level:'ERR',loop:'L2',quantumId:'P06',edgeId:'E03',msg:'URL pointer fault: Q @38, DEV_HUB live @41',payload:d});pick('E03')},
+p19(){baseline();const d={expected:'apply <40ms: scan=3 guard=15 graph=0 write=5',actual:'186ms: scan=3 guard=15 graph=161 write=7'};
+up('quanta','P19',{status:'D',lastMs:186,lastError:d});up('quanta','P20',{status:'D',lastMs:612});up('edges','E06',{status:'D',latencyMs:612,diff:d});
+setProbe('latency',{status:'D',summary:'Server apply and UI hot-apply over budget',...d,delta:'+146ms server, +212ms UI'});
+ingest({level:'DRIFT',loop:'L4',quantumId:'P19',edgeId:'E06',ms:186,msg:'Latency spike: apply 186ms / 40ms',payload:d});pick('P19')}};
+
+const setVB=()=>$('g').setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function zoom(k,cx,cy){const p=cx==null?{x:vb.x+vb.w/2,y:vb.y+vb.h/2}:new DOMPoint(cx,cy).matrixTransform($('g').getScreenCTM().inverse());
+k=Math.min(3000,Math.max(200,vb.w*k))/vb.w;vb={x:p.x-(p.x-vb.x)*k,y:p.y-(p.y-vb.y)*k,w:vb.w*k,h:vb.h*k};setVB()}
+function pick(id){const x=ent(id);if(!x)return;sel=id;
+if(vb.w<FIT.w){const e=id[0]==='E'?x:id[0]==='P'?byId(w.edges,x.edge):null;vb.x=(e?e.bx:x.x+x.w/2)-vb.w/2;vb.y=(e?e.by:x.y+38)-vb.h/2;setVB()}paint()}
+const input=f=>$('cfg').querySelector(`[name=${f}]`);
+const ACT={left:()=>document.body.classList.toggle('nol'),fault:()=>{const b=bad();b&&pick(b.id)},
+zin:()=>zoom(.8),zout:()=>zoom(1.25),fit:()=>{vb={...FIT};setVB()},lab:()=>$('g').classList.toggle('nolab'),
+probes:trigger,snap:t=>copy(snapshot(),t),packet:t=>copy(packet(null,sel),t),
+pause:()=>setPause(!paused),clr:()=>{w.logs.length=0;frozen=[];logFull()},
+cfg:()=>{const c=cfg();F.forEach(f=>input(f).value=c[f]||'');$('cfg').showModal()},
+close:()=>$('cfg').close(),
+save:()=>{const c={};F.forEach(f=>{const v=input(f).value.trim();v&&(c[f]=v)});try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){return note('Save failed: '+e.message,'ERR')}$('cfg').close();saveFns.forEach(f=>safe(f,c))},
+clear:()=>{try{localStorage.removeItem(KEY)}catch{}F.forEach(f=>input(f).value='');saveFns.forEach(f=>safe(f,{}))},
+export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([red(JSON.stringify({...api.getState(),workspace:w.name},null,1))],{type:'application/json'}));a.download=`third-eye-${w.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-id],[data-view],[data-loop],[data-f],[data-act],[data-fold]');
+if(ev.target.closest('svg')){if(drag?.moved)return;if(!t){sel=null;return paint()}}
+if(!t)return;const d=t.dataset;
+if(d.id)pick(d.id);
+if(d.view)view=d.view;
+if(d.loop){loop=d.loop;sel=null}
+if(d.f){filt=d.f;shown=sel;logFull()}
+if(d.fold)folded.delete(d.fold)||folded.add(d.fold);
+if(d.act)ACT[d.act](t);
+paint()});
+addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;const k=ev.key;
+if(k==='Enter'&&ev.target.classList.contains('qr'))return ev.target.click();
+if(ev.target.matches('input,select,textarea'))return;
+if(k==='Escape')sel=null;else if(/^[0-5]$/.test(k)){loop=+k?'L'+k:'ALL';sel=null}else if(k==='f'||k==='F')ACT.fault();else if(k==='/'){ev.preventDefault();$('q').focus()}else return;paint()});
+const svg=$('g');
+svg.addEventListener('wheel',ev=>{ev.preventDefault();zoom(Math.exp(ev.deltaY*.0015),ev.clientX,ev.clientY)},{passive:false});
+svg.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,moved:false}});
+svg.addEventListener('pointermove',ev=>{if(!drag||!ev.buttons)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<5)return;
+drag.moved=true;svg.setPointerCapture(ev.pointerId);const s=svg.getScreenCTM().a;vb.x-=dx/s;vb.y-=dy/s;drag.x=ev.clientX;drag.y=ev.clientY;setVB()});
+
+const api=window.THIRD_EYE={version:'1.0.0',
+getState:()=>({workspace:w.id,nodes:w.nodes,edges:w.edges,quanta:w.quanta,probes:w.probes,logs:w.logs,mode}),
+getConfig:cfg,
+setMode(m){if(!['STANDBY','SIMULATION','LIVE'].includes(m))return;if(m==='LIVE'&&mode==='SIMULATION')reset('LIVE');else{mode=m;paint()}},
+setWorkspace(id){if(!db[id])return false;w=db[id];sel=null;$('ws').value=id;setPause(false);paint();return true},
+updateNode:(id,p)=>up('nodes',id,p),
+updateEdge:(id,p)=>up('edges',id,p),
+updateQuantum:(id,p)=>up('quanta',id,p),
+setProbeResult:setProbe,
+ingestEvent:ingest,
+pulseEdge:(id,s)=>pulse(id,s?K(s):'A'),
+onRunProbes:f=>{probeFns.push(f)},
+onConfigSave:f=>{saveFns.push(f)},
+_triggerProbes:trigger,
+buildAiRepairPacket:packet};
+
+$('ws').innerHTML=Object.entries(WORKSPACES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+$('ws').onchange=()=>api.setWorkspace($('ws').value);
+$('sim').onchange=()=>{const v=$('sim').value;$('sim').value='';if(!v)return;mode==='LIVE'?note('Simulation is blocked while LIVE'):SIM[v]()};
+$('loops').innerHTML=['ALL','BOOT','INIT','PARITY','HOT-APPLY','META'].map((n,i)=>`<button data-loop="${i?'L'+i:'ALL'}">${i?`L${i}<span class="x"> ${n}</span>`:n}</button>`).join('');
+$('defs').innerHTML=['S','O','D','B'].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--${k})"/></marker>`).join('');
+$('fields').innerHTML=F.map(f=>`<label>${f}<input name="${f}" autocomplete="new-password" type="${/Auth|Pat/.test(f)?'password':'text'}"></label>`).join('');
+$('q').oninput=paint;$('s').oninput=logFull;
+logFull();render();
+})();
+</script>
+<!-- ===LIVE_ADAPTER_MOUNT_START=== -->
+<script>
+(() => {
+  'use strict';
+  const TE = window.THIRD_EYE;
+  if (!TE) return;
+
+  const DEFAULTS = { pollIntervalSec: 30 };
+  let timer = null;
+  let sse = null;
+  let running = false;
+  const seenFbKeys = new Set();
+
+  const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
+  const ghHeaders = (c) => {
+    const h = { Accept: 'application/vnd.github+json' };
+    if (c.githubPat) h.Authorization = 'Bearer ' + c.githubPat;
+    return h;
+  };
+
+  function parseIstMs(str) {
+    if (!str) return NaN;
+    const m = String(str).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/);
+    return m ? Date.parse(m[1] + 'T' + m[2] + '+05:30') : NaN;
+  }
+
+  async function timedFetch(url, opts = {}, timeoutMs = 12000) {
+    const ac = new AbortController();
+    const tid = setTimeout(() => ac.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, { ...opts, signal: ac.signal, cache: 'no-store' });
+      const text = await res.text();
+      const ms = Math.round(performance.now() - t0);
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      return { ok: res.ok, status: res.status, ms, text, json, error: null };
+    } catch (e) {
+      const ms = Math.round(performance.now() - t0);
+      const isCors = e && e.name === 'TypeError';
+      return {
+        ok: false, status: 0, ms, text: '', json: null,
+        error: isCors ? 'CORS blocked or network unreachable (' + url + ')' : String(e && e.message || e)
+      };
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+
+  async function fetchClientKt(c) {
+    if (!c.githubOwner || !c.clientRepo) return null;
+    const path = 'app/src/main/java/com/q/app/DevHubClient.kt';
+    if (c.githubPat) {
+      const r = await timedFetch(`https://api.github.com/repos/${c.githubOwner}/${c.clientRepo}/contents/${path}?ref=main`, { headers: ghHeaders(c) });
+      if (r.ok && r.json && r.json.content) {
+        try { return { ok: true, ms: r.ms, text: atob(r.json.content.replace(/\s/g, '')) }; } catch {}
+      }
+    }
+    return timedFetch(`https://raw.githubusercontent.com/${c.githubOwner}/${c.clientRepo}/main/${path}`);
+  }
+
+  // --- PASSIVE VISION: Firebase RTDB Real-Time Flight Recorder (SSE) ---
+  function disconnectFirebase() {
+    if (sse) { try { sse.close(); } catch {} sse = null; }
+  }
+
+  function applyIncomingEvent(key, ev) {
+    if (!ev || typeof ev !== 'object') return;
+    if (key && seenFbKeys.has(key)) return;
+    if (key) {
+      seenFbKeys.add(key);
+      if (seenFbKeys.size > 1000) seenFbKeys.clear();
+    }
+    const lvl = String(ev.level || 'INFO').toUpperCase();
+    const st = lvl === 'ERR' ? 'B' : lvl === 'DRIFT' ? 'D' : lvl === 'OK' ? 'O' : null;
+    TE.ingestEvent({
+      workspace: ev.workspace || 'fft',
+      ts: ev.ts || Date.now(),
+      level: lvl,
+      loop: ev.loop,
+      quantumId: ev.quantumId,
+      edgeId: ev.edgeId,
+      nodeId: ev.nodeId,
+      ms: ev.ms,
+      msg: ev.msg || 'Firebase event',
+      payload: ev.payload
+    });
+    if (ev.quantumId && (st || ev.ms != null)) {
+      const patch = {};
+      if (st) patch.status = st;
+      if (ev.ms != null) patch.lastMs = Number(ev.ms);
+      if (ev.payload != null) patch.lastPayload = ev.payload;
+      if (lvl === 'ERR' || lvl === 'DRIFT') patch.lastError = ev.payload || ev.msg;
+      TE.updateQuantum(ev.quantumId, patch);
+    }
+    if (ev.edgeId && (st || ev.ms != null)) {
+      const ep = {};
+      if (st) ep.status = st;
+      if (ev.ms != null) ep.latencyMs = Number(ev.ms);
+      if (lvl === 'ERR' || lvl === 'DRIFT') ep.lastError = ev.payload || ev.msg;
+      TE.updateEdge(ev.edgeId, ep);
+    }
+    if (ev.nodeId && st) {
+      TE.updateNode(ev.nodeId, { status: st });
+    }
+  }
+
+  function connectFirebase(c) {
+    disconnectFirebase();
+    const fb = normUrl(c.firebaseDbUrl);
+    if (!fb) return;
+    const authQ = c.firebaseAuth ? '&auth=' + encodeURIComponent(c.firebaseAuth) : '';
+    const url = `${fb}/third_eye_audit/fft/events.json?orderBy=%22$key%22&limitToLast=40${authQ}`;
+    try {
+      sse = new EventSource(url);
+      const handleMsg = (raw) => {
+        try {
+          const msg = JSON.parse(raw.data);
+          if (!msg || msg.data == null) return;
+          if (msg.path === '/' && typeof msg.data === 'object') {
+            Object.entries(msg.data).forEach(([k, v]) => applyIncomingEvent(k, v));
+          } else {
+            const k = String(msg.path || '').replace(/^\/+/, '');
+            applyIncomingEvent(k, msg.data);
+          }
+        } catch {}
+      };
+      sse.addEventListener('put', handleMsg);
+      sse.addEventListener('patch', handleMsg);
+      sse.onopen = () => TE.ingestEvent({ level: 'OK', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase RTDB flight recorder connected (SSE)' });
+      sse.onerror = () => TE.ingestEvent({ level: 'DRIFT', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE reconnecting (check DB URL / rules)' });
+    } catch (e) {
+      TE.ingestEvent({ level: 'ERR', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE init error: ' + e.message });
+    }
+  }
+
+  // --- ACTIVE VISION: 5 Independent Browser-Side Edge Probes ---
+  async function runAllProbes() {
+    if (running) return;
+    const c = TE.getConfig();
+    const renderUrl = normUrl(c.renderUrl);
+    const devHubUrl = normUrl(c.devHubUrl);
+    const owner = String(c.githubOwner || '').trim();
+    const repo = String(c.githubRepo || '').trim();
+    const clientRepo = String(c.clientRepo || '').trim();
+
+    if (!renderUrl && !devHubUrl && !owner) {
+      TE.ingestEvent({ level: 'INFO', msg: 'Open CONFIG and save renderUrl / devHubUrl / githubOwner to activate LIVE probes.' });
+      return;
+    }
+
+    running = true;
+    TE.setMode('LIVE');
+    TE.ingestEvent({ level: 'INFO', msg: 'Running 5 active Ackoff edge probes...' });
+
+    try {
+      const [
+        rPing, rStatus, rTrade, rDevState,
+        hHealth, hHot, hMap, hSlice,
+        gBotCommit, gClientCommit, gClientKt
+      ] = await Promise.all([
+        renderUrl ? timedFetch(renderUrl + '/ping') : null,
+        renderUrl ? timedFetch(renderUrl + '/status') : null,
+        renderUrl ? timedFetch(renderUrl + '/trade') : null,
+        renderUrl ? timedFetch(renderUrl + '/dev/api/state', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+        }) : null,
+        devHubUrl ? timedFetch(devHubUrl + '?action=health') : null,
+        devHubUrl ? timedFetch(devHubUrl + '?action=hotcache&scope=today&refresh=0') : null,
+        devHubUrl && repo ? timedFetch(`${devHubUrl}?action=map&repo=${encodeURIComponent(repo)}`) : null,
+        devHubUrl && repo ? timedFetch(`${devHubUrl}?action=slice&repo=${encodeURIComponent(repo)}&specs=server.js:1-2&live=0&format=raw`) : null,
+        owner && repo ? timedFetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers: ghHeaders(c) }) : null,
+        owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/commits/main`, { headers: ghHeaders(c) }) : null,
+        fetchClientKt(c)
+      ]);
+
+      // 1. POINTER PARITY (E03, P06, P07, P22, S1, S4)
+      const qSha = gClientCommit?.json?.sha ? gClientCommit.json.sha.slice(0, 7) : '';
+      const qDevHubMatch = gClientKt?.ok ? gClientKt.text.match(/DEV_HUB_URL\s*=\s*"([^"]+)"/) : null;
+      const qRenderMatch = gClientKt?.ok ? gClientKt.text.match(/FFTBOT_RENDER_URL\s*=\s*"([^"]+)"/) : null;
+      const qDevHubUrl = qDevHubMatch ? normUrl(qDevHubMatch[1]) : null;
+      const qRenderUrl = qRenderMatch ? normUrl(qRenderMatch[1]) : null;
+
+      const hubVer = hHealth?.json?.version || '';
+      const hubDay = hHealth?.json?.day_mode || '';
+      const sliceOk = !!(hSlice?.ok && /^====\s*SLICE:/m.test(hSlice.text));
+      const urlMatch = !!(qDevHubUrl && devHubUrl && qDevHubUrl === devHubUrl);
+      const renderPtrOk = !qRenderUrl || !renderUrl || qRenderUrl === renderUrl;
+
+      TE.updateNode('S1', {
+        status: gClientKt?.ok ? (urlMatch && renderPtrOk ? 'O' : 'B') : 'S',
+        version: qSha ? 'main@' + qSha : 'Q APK',
+        meta: { devHubUrl: qDevHubUrl, renderUrl: qRenderUrl }
+      });
+      TE.updateNode('S4', {
+        status: hHealth?.ok && hHealth.json?.ok ? (sliceOk ? 'O' : 'D') : 'B',
+        version: hubVer || 'GAS ERR',
+        lastSeenIst: hHealth?.json?.time_ist || '',
+        meta: hHealth?.json || { error: hHealth?.error }
+      });
+
+      if (devHubUrl) {
+        const ptrOk = hHealth?.ok && urlMatch && sliceOk && hubDay === 'UTC_DAY';
+        const ptrSt = (!hHealth?.ok || !urlMatch) ? 'B' : (!sliceOk || hubDay !== 'UTC_DAY') ? 'D' : 'O';
+        const ptrDiff = ptrOk ? null : {
+          expected: { devHubUrl, version: 'DEV_HUB_v4.1_2REPO', day_mode: 'UTC_DAY', specsSlice: true },
+          actual: { qDevHubUrl, version: hubVer, day_mode: hubDay, specsSlice: sliceOk, err: hHealth?.error || gClientKt?.error }
+        };
+        TE.updateEdge('E03', {
+          status: ptrSt,
+          latencyMs: hHealth?.ms ?? null,
+          badgeText: ptrOk ? 'v4.1 OK' : (!urlMatch ? 'PTR DRIFT' : !sliceOk ? 'NO SPECS' : 'HUB ERR'),
+          diff: ptrDiff
+        });
+        TE.updateQuantum('P06', { status: urlMatch ? 'O' : 'B', lastMs: hHealth?.ms ?? null, lastError: ptrDiff });
+        TE.updateQuantum('P07', { status: hHealth?.ok ? 'O' : 'B', lastMs: hHealth?.ms ?? null });
+        TE.updateQuantum('P22', { status: sliceOk ? 'O' : 'D', lastMs: hSlice?.ms ?? null, lastError: sliceOk ? null : hSlice?.text?.slice(0, 140) });
+        TE.setProbeResult('pointer', {
+          status: ptrSt,
+          summary: ptrOk ? `Q DevHubClient.kt matches ${hubVer} (${hubDay}) with specs= slice OK` : 'Pointer or DEV_HUB v4.1 contract mismatch',
+          expected: { urlTail: devHubUrl.slice(-13), version: 'v4.1', day_mode: 'UTC_DAY', specsSlice: true },
+          actual: { urlTail: qDevHubUrl ? qDevHubUrl.slice(-13) : 'unread', version: hubVer || 'err', day_mode: hubDay || 'none', specsSlice: sliceOk },
+          delta: ptrOk ? 'none' : (!urlMatch ? 'URL pointer mismatch' : !sliceOk ? 'specs= MISSING_PATH' : 'version/day_mode drift')
+        });
+        TE.ingestEvent({
+          level: ptrSt === 'O' ? 'OK' : ptrSt === 'D' ? 'DRIFT' : 'ERR',
+          loop: 'L2', quantumId: 'P06', edgeId: 'E03', nodeId: 'S4', ms: hHealth?.ms,
+          msg: ptrOk ? `Pointer parity OK (${hubVer}, specs=OK)` : `Pointer/Contract fault on E03`,
+          payload: ptrDiff || { hubVer, hubDay, sliceOk }
+        });
+      }
+
+      // 2. COMMIT & MIRROR PARITY (E01, E07, E08, E09, P01, P02, P21, P23, S3, S5)
+      const ghSha = gBotCommit?.json?.sha ? gBotCommit.json.sha.slice(0, 7) : '';
+      const rState = rDevState?.ok ? rDevState.json : null;
+      const rSha = rState?.commit ? String(rState.commit).slice(0, 7) : '';
+      const rBoot = rState?.boot || rStatus?.json?.bridge?.bootId || '';
+      const ghHydrated = !!(rState?.gh?.configured && rState?.gh?.hasToken);
+      const mapFiles = Array.isArray(hMap?.json?.files) ? hMap.json.files : [];
+      const mapCount = mapFiles.length;
+
+      TE.updateNode('S5', {
+        status: gBotCommit?.ok ? 'O' : 'D',
+        version: ghSha ? 'HEAD@' + ghSha : 'GH ERR',
+        meta: { head: ghSha, qHead: qSha, commitMsg: gBotCommit?.json?.commit?.message?.split('\n')[0] }
+      });
+
+      if (rState) {
+        TE.updateEdge('E01', { status: ghHydrated ? 'O' : 'B', badgeText: ghHydrated ? 'KEYS OK' : 'NO GH KEY', diff: ghHydrated ? null : { expected: 'gh.configured=true', actual: rState.gh } });
+        TE.updateQuantum('P02', { status: ghHydrated ? 'O' : 'B', lastPayload: rState.gh });
+        TE.updateEdge('E07', { status: (ghHydrated && rState.autoPush) ? 'O' : 'D', badgeText: rState.autoPush ? 'PUSH ON' : 'PUSH OFF' });
+        TE.updateQuantum('P21', { status: ghHydrated ? 'O' : 'B', lastPayload: { autoPush: rState.autoPush, repo: rState.gh?.repo } });
+      } else if (rDevState) {
+        TE.updateEdge('E01', { status: 'D', badgeText: 'CORS/ERR', lastError: rDevState.error || ('HTTP ' + rDevState.status) });
+      }
+
+      const shaMatch = !!(ghSha && rSha && ghSha === rSha);
+      const mirrorOk = mapCount > 0;
+      const commitSt = (!ghSha || (!rState && !rStatus?.ok)) ? 'B' : (shaMatch && mirrorOk && ghHydrated) ? 'O' : 'D';
+
+      TE.updateEdge('E08', {
+        status: !rState ? 'D' : (shaMatch ? 'O' : 'D'),
+        badgeText: shaMatch ? rSha : (rSha && ghSha ? `${rSha}≠${ghSha}` : 'NO STATE'),
+        diff: shaMatch ? null : { expected: ghSha || 'GitHub HEAD', actual: rSha || rDevState?.error || ('HTTP ' + rDevState?.status) }
+      });
+      TE.updateEdge('E09', {
+        status: mirrorOk ? 'O' : 'B',
+        latencyMs: hMap?.ms ?? null,
+        badgeText: mirrorOk ? `${mapCount} files` : 'EMPTY MAP',
+        diff: mirrorOk ? null : { expected: 'files > 0', actual: hMap?.json || hMap?.error }
+      });
+      TE.updateQuantum('P23', { status: shaMatch ? 'O' : 'D', lastPayload: { ghSha, rSha, boot: rBoot } });
+      TE.setProbeResult('commit', {
+        status: commitSt,
+        summary: shaMatch && mirrorOk ? `GitHub ${ghSha}, Render ${rSha} (boot ${rBoot}), DEV_HUB ${mapCount} files aligned` : 'Commit SHA, Firebase keys, or CORS state mismatch',
+        expected: { githubHead: ghSha || '?', ghHydrated: true, manifestFiles: '>0' },
+        actual: { renderCommit: rSha || (rDevState?.error ? 'CORS/403' : '?'), ghHydrated, manifestFiles: mapCount },
+        delta: shaMatch ? (mirrorOk ? 'none' : 'empty manifest') : (rState ? `${rSha} vs ${ghSha}` : (rDevState?.error || 'HTTP ' + rDevState?.status))
+      });
+
+      // 3. TELEMETRY TRUTH PARITY (E02, E04, P03, P11, P12, P13)
+      const rt = rTrade?.ok ? rTrade.json : null;
+      const ht = hHot?.ok ? hHot.json : null;
+      const rBal = rt && rt.bal != null ? Number(rt.bal) : null;
+      const rTrades = rt?.sessions?.count ?? (Array.isArray(rt?.trades) ? rt.trades.filter(t => t.status === 'WON' || t.status === 'LOST').length : null);
+      const rPnl = rt?.sessions?.total != null ? Number(rt.sessions.total) : null;
+      const rMg = rt?.mg?.step != null ? Number(rt.mg.step) : 0;
+
+      const hBal = ht?.today_summary?.balance != null ? Number(ht.today_summary.balance) : (ht?.live_state?.balance != null ? Number(ht.live_state.balance) : null);
+      const hTrades = ht?.today_summary?.trades != null ? Number(ht.today_summary.trades) : null;
+      const hPnl = ht?.today_summary?.net_pnl != null ? Number(ht.today_summary.net_pnl) : null;
+      const hMg = ht?.live_state?.mg_step != null ? Number(ht.live_state.mg_step) : 0;
+
+      TE.updateEdge('E02', {
+        status: rBal != null ? 'O' : (rt ? 'B' : 'D'),
+        badgeText: rBal != null ? '$' + rBal.toFixed(2) : (rTrade?.error ? 'CORS/ERR' : 'BAL NULL')
+      });
+      TE.updateQuantum('P03', { status: rBal != null ? 'O' : 'B', lastPayload: { bal: rBal, auto: rt?.auto } });
+      TE.updateQuantum('P11', { status: rt ? (rTrade.ms <= 450 ? 'O' : 'D') : 'B', lastMs: rTrade?.ms ?? null, lastError: rt ? null : rTrade?.error });
+
+      if (rt && ht) {
+        const pnlDelta = (rPnl != null && hPnl != null) ? Math.abs(rPnl - hPnl) : 999;
+        const trDelta = (rTrades != null && hTrades != null) ? Math.abs(rTrades - hTrades) : 999;
+        const mgDelta = Math.abs(rMg - hMg);
+        const exact = pnlDelta <= 0.02 && trDelta === 0 && mgDelta === 0;
+        const syncAgeMin = (Date.now() - parseIstMs(ht.last_sync_ist)) / 60000;
+        const telSt = exact ? 'O' : (trDelta <= 2 && syncAgeMin < 6) ? 'D' : 'B';
+        const exp = { balance: rBal, trades: rTrades, netPnl: rPnl, mgStep: rMg };
+        const act = { balance: hBal, trades: hTrades, netPnl: hPnl, mgStep: hMg };
+        const deltaStr = `Δ$${pnlDelta.toFixed(2)} | Δtrades:${trDelta} | ΔMG:${mgDelta}`;
+
+        TE.updateEdge('E04', { status: telSt, latencyMs: hHot.ms, badgeText: 'Δ$' + pnlDelta.toFixed(2), diff: exact ? null : { expected: exp, actual: act } });
+        TE.updateQuantum('P12', { status: telSt, lastMs: hHot.ms, lastPayload: act, lastError: exact ? null : { delta: deltaStr } });
+        TE.updateQuantum('P13', { status: ht.day_mode === 'UTC_DAY' ? 'O' : 'D', lastPayload: { day_mode: ht.day_mode, date: ht.date_ist } });
+        TE.setProbeResult('telemetry', {
+          status: telSt,
+          summary: exact ? `1:1 UTC_DAY parity (${rTrades} trades, $${rPnl?.toFixed(2)}, MG${rMg})` : `Telemetry drift between /trade and HotCache (${deltaStr})`,
+          expected: exp, actual: act, delta: deltaStr
+        });
+        TE.ingestEvent({
+          level: telSt === 'O' ? 'OK' : telSt === 'D' ? 'DRIFT' : 'ERR',
+          loop: 'L3', quantumId: 'P12', edgeId: 'E04', ms: rTrade.ms,
+          msg: exact ? `Parity 1:1 (${rTrades}t, PnL $${rPnl?.toFixed(2)}, MG${rMg})` : `Parity delta: ${deltaStr}`,
+          payload: { expected: exp, actual: act }
+        });
+      } else {
+        const why = rTrade?.error || hHot?.error || 'Missing /trade or hotcache';
+        TE.updateEdge('E04', { status: 'B', badgeText: 'NO PARITY', lastError: why });
+        TE.setProbeResult('telemetry', { status: 'B', summary: 'Could not compare /trade vs HotCache', expected: 'HTTP 200 both sides', actual: why, delta: 'probe blocked' });
+      }
+
+      // 4. LATENCY BUDGET COMPLIANCE (E06, P19)
+      let applyTiming = null;
+      if (rState && Array.isArray(rState.log)) {
+        for (let i = rState.log.length - 1; i >= 0; i--) {
+          const m = String(rState.log[i]).match(/PATCH OK \d+ block\(s\) \[(\d+)ms scan=(\d+) guard=(\d+) graph=(\d+) write=(\d+)\]/);
+          if (m) {
+            applyTiming = { total: +m[1], scan: +m[2], guard: +m[3], graph: +m[4], write: +m[5] };
+            break;
+          }
+        }
+      }
+      const p19St = !applyTiming ? (rt ? 'O' : 'S') : (applyTiming.total <= 40 && applyTiming.graph === 0) ? 'O' : 'D';
+      if (applyTiming) {
+        TE.updateQuantum('P19', { status: p19St, lastMs: applyTiming.total, lastPayload: applyTiming, lastError: p19St === 'O' ? null : applyTiming });
+      }
+      TE.updateEdge('E06', {
+        status: !rt ? 'B' : (p19St === 'D' ? 'D' : 'O'),
+        latencyMs: applyTiming ? applyTiming.total : (rTrade?.ms ?? null),
+        badgeText: applyTiming ? `apply ${applyTiming.total}ms` : (rt ? `${rTrade.ms}ms` : 'ERR')
+      });
+      TE.setProbeResult('latency', {
+        status: p19St === 'S' ? (rt ? 'O' : 'B') : p19St,
+        summary: applyTiming
+          ? `Server apply ${applyTiming.total}ms (scan=${applyTiming.scan} guard=${applyTiming.guard} graph=${applyTiming.graph} write=${applyTiming.write}) | /trade ${rTrade?.ms ?? '--'}ms`
+          : `No recent patch since boot | live /trade RTT ${rTrade?.ms ?? '--'}ms`,
+        expected: 'server apply <=40ms (graph=0ms)',
+        actual: applyTiming || { tradeRttMs: rTrade?.ms ?? null },
+        delta: applyTiming ? (applyTiming.total > 40 ? `+${applyTiming.total - 40}ms over` : '0 over') : 'awaiting next patch'
+      });
+
+      // 5. CRON & KEEP-ALIVE LIVENESS (S3, P01, P12)
+      const pingOk = !!(rPing?.ok && rPing.status === 200);
+      const stJson = rStatus?.ok ? rStatus.json : null;
+      const wsUp = stJson ? !!stJson.wsConnected : null;
+      const syncMs = parseIstMs(ht?.last_sync_ist);
+      const syncAgeMin = isNaN(syncMs) ? null : Math.round(((Date.now() - syncMs) / 60000) * 10) / 10;
+      const cronFresh = syncAgeMin != null && syncAgeMin < 10;
+      const liveSt = (!pingOk || wsUp === false) ? 'B' : (cronFresh ? 'O' : 'D');
+
+      TE.updateNode('S3', {
+        status: pingOk && wsUp !== false ? 'O' : 'B',
+        version: (rSha || 'live') + (rBoot ? ' · ' + rBoot.slice(0, 6) : ''),
+        meta: {
+          pingMs: rPing?.ms, uptimeSec: stJson?.uptime, wsConnected: wsUp,
+          feedState: stJson?.feedState, lastRestartEpoch: stJson?.lastRestartEpoch, lagMs: stJson?.lagMs
+        }
+      });
+      TE.updateQuantum('P01', { status: pingOk ? 'O' : 'B', lastMs: rPing?.ms ?? null, lastPayload: { boot: rBoot, uptime: stJson?.uptime, lastRestartEpoch: stJson?.lastRestartEpoch } });
+      TE.setProbeResult('liveness', {
+        status: liveSt,
+        summary: pingOk ? `Render /ping 200 (${rPing.ms}ms), WS=${wsUp}, DEV_HUB sync age ${syncAgeMin ?? '--'}m` : 'Render /ping unreachable or CORS blocked',
+        expected: { pingHttp: 200, wsConnected: true, syncAgeMin: '<10m' },
+        actual: { pingHttp: rPing?.status ?? 0, wsConnected: wsUp, syncAgeMin: syncAgeMin != null ? syncAgeMin + 'm' : 'unknown', err: rPing?.error },
+        delta: liveSt === 'O' ? 'none' : (!pingOk ? 'ping failed' : wsUp === false ? 'Deriv WS down' : '5m cron stale')
+      });
+      TE.ingestEvent({
+        level: liveSt === 'O' ? 'OK' : liveSt === 'D' ? 'DRIFT' : 'ERR',
+        loop: 'L1', quantumId: 'P01', nodeId: 'S3', ms: rPing?.ms,
+        msg: `Probe sweep finished | /ping=${rPing?.status ?? 0} (${rPing?.ms ?? 0}ms) | syncAge=${syncAgeMin ?? '?'}m`
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  function startAdapter(c) {
+    if (timer) { clearInterval(timer); timer = null; }
+    const cfg = { ...DEFAULTS, ...(c || {}) };
+    if (!cfg.renderUrl && !cfg.devHubUrl && !cfg.githubOwner) {
+      disconnectFirebase();
+      TE.setMode('STANDBY');
+      return;
+    }
+    connectFirebase(cfg);
+    runAllProbes();
+    const sec = Math.max(10, Number(cfg.pollIntervalSec) || 30);
+    timer = setInterval(runAllProbes, sec * 1000);
+  }
+
+  TE.onRunProbes(() => runAllProbes());
+  TE.onConfigSave((c) => startAdapter(c));
+
+  const initCfg = TE.getConfig();
+  if (initCfg && (initCfg.renderUrl || initCfg.devHubUrl || initCfg.githubOwner)) {
+    startAdapter(initCfg);
+  } else {
+    TE.ingestEvent({ level: 'INFO', msg: 'Live adapter mounted. Click CONFIG to bind endpoints or use SIMULATE.' });
+  }
+})();
+</script>
+<!-- ===LIVE_ADAPTER_MOUNT_END=== -->
+</body>
+</html>
