@@ -392,16 +392,22 @@ logFull();render();
   const TE = window.THIRD_EYE;
   if (!TE) return;
 
-  const DEFAULTS = { pollIntervalSec: 30 };
+  const DEFAULT_FB_URL = 'https://system-data-bf026-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const LS_KEY = 'third_eye_config_v1';
+  const DEFAULTS = { firebaseDbUrl: DEFAULT_FB_URL, pollIntervalSec: 30 };
+
   let timer = null;
   let sse = null;
   let running = false;
+  let runtimeGhPat = '';
   const seenFbKeys = new Set();
 
   const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
+  const getPat = (c) => String((c && c.githubPat) || runtimeGhPat || '').trim();
   const ghHeaders = (c) => {
     const h = { Accept: 'application/vnd.github+json' };
-    if (c.githubPat) h.Authorization = 'Bearer ' + c.githubPat;
+    const pat = getPat(c);
+    if (pat) h.Authorization = 'Bearer ' + pat;
     return h;
   };
 
@@ -434,10 +440,53 @@ logFull();render();
     }
   }
 
+  async function hydrateConfigFromFirebase(fbOverride) {
+    const local = TE.getConfig() || {};
+    const fb = normUrl(fbOverride || local.firebaseDbUrl || DEFAULT_FB_URL);
+    const authQ = local.firebaseAuth ? '?auth=' + encodeURIComponent(local.firebaseAuth) : '';
+    const r = await timedFetch(`${fb}/third_eye_audit/config.json${authQ}`);
+    let merged = { ...DEFAULTS, ...local };
+    if (r.ok && r.json && typeof r.json === 'object') {
+      merged = { ...DEFAULTS, ...r.json, firebaseDbUrl: normUrl(r.json.firebaseDbUrl || fb) };
+      if (local.firebaseAuth && !merged.firebaseAuth) merged.firebaseAuth = local.firebaseAuth;
+      if (local.githubPat && !merged.githubPat) merged.githubPat = local.githubPat;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(merged)); } catch {}
+      TE.ingestEvent({ level: 'OK', loop: 'L1', edgeId: 'E01', nodeId: 'S5', ms: r.ms, msg: `Config pulled from Firebase (${merged.githubOwner}/${merged.githubRepo})` });
+    } else {
+      TE.ingestEvent({ level: 'DRIFT', loop: 'L1', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase config pull fallback -> localStorage' });
+    }
+
+    // Optional fallback: reuse existing /splitView/keys.json GH token in memory to avoid 60 req/hr GitHub cap
+    if (!merged.githubPat) {
+      const kr = await timedFetch(`${fb}/splitView/keys.json${authQ}`);
+      if (kr.ok && kr.json && typeof kr.json === 'object') {
+        runtimeGhPat = String(kr.json.ghToken || kr.json.GH_TOKEN || kr.json.githubToken || kr.json.github_token || kr.json.token || '').trim();
+      }
+    } else {
+      runtimeGhPat = merged.githubPat;
+    }
+    return merged;
+  }
+
+  async function saveConfigToFirebase(c) {
+    const fb = normUrl((c && c.firebaseDbUrl) || DEFAULT_FB_URL);
+    const authQ = c && c.firebaseAuth ? '?auth=' + encodeURIComponent(c.firebaseAuth) : '';
+    const payload = { ...c, firebaseDbUrl: fb, updatedAt: new Date().toISOString() };
+    const r = await timedFetch(`${fb}/third_eye_audit/config.json${authQ}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    TE.ingestEvent({
+      level: r.ok ? 'OK' : 'ERR', edgeId: 'E01', nodeId: 'S5', ms: r.ms,
+      msg: r.ok ? 'Config synced to Firebase /third_eye_audit/config.json' : ('Firebase config save failed: ' + (r.error || r.status))
+    });
+  }
+
   async function fetchClientKt(c) {
     if (!c.githubOwner || !c.clientRepo) return null;
     const path = 'app/src/main/java/com/q/app/DevHubClient.kt';
-    if (c.githubPat) {
+    if (getPat(c)) {
       const r = await timedFetch(`https://api.github.com/repos/${c.githubOwner}/${c.clientRepo}/contents/${path}?ref=main`, { headers: ghHeaders(c) });
       if (r.ok && r.json && r.json.content) {
         try { return { ok: true, ms: r.ms, text: atob(r.json.content.replace(/\s/g, '')) }; } catch {}
@@ -487,16 +536,14 @@ logFull();render();
       if (lvl === 'ERR' || lvl === 'DRIFT') ep.lastError = ev.payload || ev.msg;
       TE.updateEdge(ev.edgeId, ep);
     }
-    if (ev.nodeId && st) {
-      TE.updateNode(ev.nodeId, { status: st });
-    }
+    if (ev.nodeId && st) TE.updateNode(ev.nodeId, { status: st });
   }
 
   function connectFirebase(c) {
     disconnectFirebase();
-    const fb = normUrl(c.firebaseDbUrl);
+    const fb = normUrl((c && c.firebaseDbUrl) || DEFAULT_FB_URL);
     if (!fb) return;
-    const authQ = c.firebaseAuth ? '&auth=' + encodeURIComponent(c.firebaseAuth) : '';
+    const authQ = c && c.firebaseAuth ? '&auth=' + encodeURIComponent(c.firebaseAuth) : '';
     const url = `${fb}/third_eye_audit/fft/events.json?orderBy=%22$key%22&limitToLast=40${authQ}`;
     try {
       sse = new EventSource(url);
@@ -515,7 +562,7 @@ logFull();render();
       sse.addEventListener('put', handleMsg);
       sse.addEventListener('patch', handleMsg);
       sse.onopen = () => TE.ingestEvent({ level: 'OK', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase RTDB flight recorder connected (SSE)' });
-      sse.onerror = () => TE.ingestEvent({ level: 'DRIFT', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE reconnecting (check DB URL / rules)' });
+      sse.onerror = () => TE.ingestEvent({ level: 'DRIFT', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE reconnecting...' });
     } catch (e) {
       TE.ingestEvent({ level: 'ERR', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE init error: ' + e.message });
     }
@@ -524,17 +571,16 @@ logFull();render();
   // --- ACTIVE VISION: 5 Independent Browser-Side Edge Probes ---
   async function runAllProbes() {
     if (running) return;
-    const c = TE.getConfig();
+    let c = TE.getConfig();
+    if (!c || (!c.renderUrl && !c.devHubUrl && !c.githubOwner)) {
+      c = await hydrateConfigFromFirebase();
+    }
     const renderUrl = normUrl(c.renderUrl);
     const devHubUrl = normUrl(c.devHubUrl);
     const owner = String(c.githubOwner || '').trim();
     const repo = String(c.githubRepo || '').trim();
     const clientRepo = String(c.clientRepo || '').trim();
-
-    if (!renderUrl && !devHubUrl && !owner) {
-      TE.ingestEvent({ level: 'INFO', msg: 'Open CONFIG and save renderUrl / devHubUrl / githubOwner to activate LIVE probes.' });
-      return;
-    }
+    if (!renderUrl && !devHubUrl && !owner) return;
 
     running = true;
     TE.setMode('LIVE');
@@ -561,7 +607,7 @@ logFull();render();
         fetchClientKt(c)
       ]);
 
-      // 1. POINTER PARITY (E03, P06, P07, P22, S1, S4)
+      // 1. POINTER PARITY
       const qSha = gClientCommit?.json?.sha ? gClientCommit.json.sha.slice(0, 7) : '';
       const qDevHubMatch = gClientKt?.ok ? gClientKt.text.match(/DEV_HUB_URL\s*=\s*"([^"]+)"/) : null;
       const qRenderMatch = gClientKt?.ok ? gClientKt.text.match(/FFTBOT_RENDER_URL\s*=\s*"([^"]+)"/) : null;
@@ -612,12 +658,12 @@ logFull();render();
         TE.ingestEvent({
           level: ptrSt === 'O' ? 'OK' : ptrSt === 'D' ? 'DRIFT' : 'ERR',
           loop: 'L2', quantumId: 'P06', edgeId: 'E03', nodeId: 'S4', ms: hHealth?.ms,
-          msg: ptrOk ? `Pointer parity OK (${hubVer}, specs=OK)` : `Pointer/Contract fault on E03`,
+          msg: ptrOk ? `Pointer parity OK (${hubVer}, specs=OK)` : 'Pointer/Contract fault on E03',
           payload: ptrDiff || { hubVer, hubDay, sliceOk }
         });
       }
 
-      // 2. COMMIT & MIRROR PARITY (E01, E07, E08, E09, P01, P02, P21, P23, S3, S5)
+      // 2. COMMIT & MIRROR PARITY
       const ghSha = gBotCommit?.json?.sha ? gBotCommit.json.sha.slice(0, 7) : '';
       const rState = rDevState?.ok ? rDevState.json : null;
       const rSha = rState?.commit ? String(rState.commit).slice(0, 7) : '';
@@ -665,7 +711,7 @@ logFull();render();
         delta: shaMatch ? (mirrorOk ? 'none' : 'empty manifest') : (rState ? `${rSha} vs ${ghSha}` : (rDevState?.error || 'HTTP ' + rDevState?.status))
       });
 
-      // 3. TELEMETRY TRUTH PARITY (E02, E04, P03, P11, P12, P13)
+      // 3. TELEMETRY TRUTH PARITY
       const rt = rTrade?.ok ? rTrade.json : null;
       const ht = hHot?.ok ? hHot.json : null;
       const rBal = rt && rt.bal != null ? Number(rt.bal) : null;
@@ -716,7 +762,7 @@ logFull();render();
         TE.setProbeResult('telemetry', { status: 'B', summary: 'Could not compare /trade vs HotCache', expected: 'HTTP 200 both sides', actual: why, delta: 'probe blocked' });
       }
 
-      // 4. LATENCY BUDGET COMPLIANCE (E06, P19)
+      // 4. LATENCY BUDGET COMPLIANCE
       let applyTiming = null;
       if (rState && Array.isArray(rState.log)) {
         for (let i = rState.log.length - 1; i >= 0; i--) {
@@ -746,7 +792,7 @@ logFull();render();
         delta: applyTiming ? (applyTiming.total > 40 ? `+${applyTiming.total - 40}ms over` : '0 over') : 'awaiting next patch'
       });
 
-      // 5. CRON & KEEP-ALIVE LIVENESS (S3, P01, P12)
+      // 5. CRON & KEEP-ALIVE LIVENESS
       const pingOk = !!(rPing?.ok && rPing.status === 200);
       const stJson = rStatus?.ok ? rStatus.json : null;
       const wsUp = stJson ? !!stJson.wsConnected : null;
@@ -796,14 +842,20 @@ logFull();render();
   }
 
   TE.onRunProbes(() => runAllProbes());
-  TE.onConfigSave((c) => startAdapter(c));
+  TE.onConfigSave(async (c) => {
+    if (!c || !Object.keys(c).length) {
+      if (timer) { clearInterval(timer); timer = null; }
+      disconnectFirebase();
+      TE.setMode('STANDBY');
+      TE.ingestEvent({ level: 'INFO', msg: 'Local vault cleared -> STANDBY (reload page to re-pull from Firebase).' });
+      return;
+    }
+    await saveConfigToFirebase(c);
+    startAdapter(c);
+  });
 
-  const initCfg = TE.getConfig();
-  if (initCfg && (initCfg.renderUrl || initCfg.devHubUrl || initCfg.githubOwner)) {
-    startAdapter(initCfg);
-  } else {
-    TE.ingestEvent({ level: 'INFO', msg: 'Live adapter mounted. Click CONFIG to bind endpoints or use SIMULATE.' });
-  }
+  // Auto-pull from Firebase RTDB on every page load -> instant LIVE mode on any device
+  hydrateConfigFromFirebase().then((c) => startAdapter(c));
 })();
 </script>
 <!-- ===LIVE_ADAPTER_MOUNT_END=== -->
