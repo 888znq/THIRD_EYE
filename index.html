@@ -94,9 +94,138 @@ dialog p{margin:8px 0}
 <main>
 <section id="L"><input id="q" placeholder="Filter P01..P24, file, or edge..." aria-label="Filter quanta"><div class="sc" id="tree"></div></section>
 <section id="C">
-<div id="tabs"><button data-view="g">INTERACTION GRAPH</button><button data-view="m">CROSS-DEPENDENCY MATRIX</button><button data-view="p">ACTIVE EDGE PROBES</button></div>
+<style id="te-ui-enh">
+#C{display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important}
+#g,#g[hidden]{display:block!important;flex:1 1 58%;min-height:240px;width:100%}
+#V:not([hidden]){flex:1 1 42%;overflow:auto;border-top:1px solid rgba(148,163,184,.2)}
+#tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#teFocusBtn{margin-left:auto;background:rgba(0,245,212,.12);color:#00f5d4;border:1px solid rgba(0,245,212,.45);border-radius:6px;padding:4px 10px;font:700 11px/1.2 monospace;cursor:pointer}
+#teFocusBtn.on{background:#00f5d4;color:#071018}
+body.te-focus #L,body.te-focus #R,body.te-focus #V,body.te-focus header,body.te-focus #tabs button:not(#teFocusBtn){display:none!important}
+body.te-focus #C{position:fixed!important;inset:0!important;z-index:900!important;background:var(--bg,#070b12)!important;padding:8px!important}
+body.te-focus #g{flex:1 1 100%!important;height:100%!important}
+@keyframes teErrPulse{0%,100%{stroke:#ff3b5c;filter:drop-shadow(0 0 4px #ff3b5c);opacity:1}50%{stroke:#ff8fa3;filter:drop-shadow(0 0 14px #ff3b5c);opacity:.6}}
+@keyframes teRing{0%{r:7;opacity:.95;stroke-width:3}100%{r:26;opacity:0;stroke-width:.6}}
+#g .e.B path:not(.hit){stroke:#ff3b5c!important;stroke-width:2.8!important;animation:teErrPulse 1.1s ease-in-out infinite}
+#g .e.B rect{stroke:#ff3b5c!important;fill:rgba(255,59,92,.2)!important;animation:teErrPulse 1.1s ease-in-out infinite}
+#g .n.B rect{stroke:#ff3b5c!important;stroke-width:2.2!important;animation:teErrPulse 1.1s ease-in-out infinite}
+#g .te-ring{fill:none;stroke:#ff3b5c;animation:teRing 1.3s ease-out infinite;pointer-events:none}
+#teErrHud{position:absolute;right:12px;bottom:12px;z-index:50;max-width:420px;min-width:260px;background:rgba(15,10,16,.94);border:1px solid rgba(255,59,92,.7);border-left:4px solid #ff3b5c;border-radius:8px;padding:10px 12px;color:#f8fafc;font:12px/1.4 ui-monospace,monospace;box-shadow:0 8px 28px rgba(255,59,92,.28)}
+#teErrHud.drift{border-color:rgba(245,158,11,.7);border-left-color:#f59e0b;box-shadow:0 8px 28px rgba(245,158,11,.22)}
+#teErrHud .te-eh-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#teErrHud .te-eh-dot{width:9px;height:9px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c;flex:0 0 auto;animation:teErrPulse 1s infinite}
+#teErrHud.drift .te-eh-dot{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
+#teErrHud .te-eh-title{font-weight:700;color:#ff8fa3;font-size:11px;letter-spacing:.4px}
+#teErrHud.drift .te-eh-title{color:#fcd34d}
+#teErrHud .te-eh-close{margin-left:auto;background:none;border:none;color:#94a3b8;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+#teErrHud .te-eh-msg{color:#f1f5f9;word-break:break-word;margin-bottom:6px}
+#teErrHud .te-eh-det{color:#cbd5e1;font-size:11px;background:rgba(255,255,255,.05);padding:5px 7px;border-radius:5px;margin-bottom:7px;max-height:76px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#teErrHud .te-eh-fix{background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.35);border-radius:5px;padding:6px 8px;color:#99f6e4;font-size:11px}
+#teErrHud .te-eh-fix b{color:#00f5d4}
+</style>
+<div id="tabs"><button data-view="g">INTERACTION GRAPH</button><button data-view="m">CROSS-DEPENDENCY MATRIX</button><button data-view="p">ACTIVE EDGE PROBES</button><button id="teFocusBtn" type="button" title="Hide or unhide other panels">HIDE OTHERS</button></div>
 <svg id="g" viewBox="-10 30 850 540"><defs id="defs"></defs><g id="gg"></g><g id="fx"></g></svg>
+<div id="teErrHud" hidden><div class="te-eh-top"><span class="te-eh-dot"></span><span class="te-eh-title" id="teErrTitle">FAULT DETECTED</span><button class="te-eh-close" id="teErrClose" type="button" aria-label="Dismiss">×</button></div><div class="te-eh-msg" id="teErrMsg"></div><div class="te-eh-det" id="teErrDet" hidden></div><div class="te-eh-fix" id="teErrFix"></div></div>
 <div id="V" hidden></div>
+<script>
+(function(){
+  var focusBtn = document.getElementById('teFocusBtn');
+  var hud = document.getElementById('teErrHud');
+  var elTitle = document.getElementById('teErrTitle');
+  var elMsg = document.getElementById('teErrMsg');
+  var elDet = document.getElementById('teErrDet');
+  var elFix = document.getElementById('teErrFix');
+  var closeBtn = document.getElementById('teErrClose');
+  var lastDismissedSig = '';
+
+  function syncFocusBtn(){
+    var on = document.body.classList.contains('te-focus');
+    if(focusBtn){
+      focusBtn.classList.toggle('on', on);
+      focusBtn.textContent = on ? 'SHOW OTHERS' : 'HIDE OTHERS';
+    }
+  }
+  if(focusBtn){
+    focusBtn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      document.body.classList.toggle('te-focus');
+      try { localStorage.setItem('third_eye_focus_v1', document.body.classList.contains('te-focus') ? '1' : '0'); } catch(_){}
+      syncFocusBtn();
+    });
+  }
+  try {
+    if(localStorage.getItem('third_eye_focus_v1') === '1') document.body.classList.add('te-focus');
+  } catch(_){}
+  syncFocusBtn();
+
+  if(closeBtn){
+    closeBtn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if(hud){ lastDismissedSig = hud.getAttribute('data-sig') || ''; hud.hidden = true; }
+    });
+  }
+
+  window.__teFixFor = function(ctx){
+    var e = String((ctx && ctx.edgeId) || '').toUpperCase();
+    var q = String((ctx && ctx.quantumId) || '').toUpperCase();
+    var n = String((ctx && ctx.nodeId) || '').toUpperCase();
+    var m = String((ctx && ctx.msg) || '') + ' ' + String((ctx && ctx.detail) || '');
+    if(/cors|unreachable|network|status\s*0/i.test(m)) return 'Check devpatch.js CORS whitelist for this origin and verify Render /ping responds HTTP 200.';
+    if(e==='E01'||q==='P02'||/gh\s*key|configured/i.test(m)) return 'Verify ghToken in Firebase /splitView/keys.json and restart Render so boot hydration succeeds.';
+    if(e==='E02'||q==='P03'||/bal\s*null|deriv/i.test(m)) return 'Check Deriv WebSocket connection on Render /status and confirm the Deriv API token is valid.';
+    if(e==='E03'||q==='P06'||q==='P22'||/ptr|specs|dev_hub/i.test(m)) return 'Align DEV_HUB_URL in Q/DevHubClient.kt to pinned deployment P38lBK4w and re-run devhub-deploy.ps1.';
+    if(e==='E04'||q==='P12'||/parity|delta|Δ\$|hotcache/i.test(m)) return 'Trigger ?action=hotcache&scope=today&refresh=1 on DEV_HUB and confirm UTC_DAY (05:30 IST) cutoff parity.';
+    if(e==='E05'||n==='S2'||/ready|timeout|dom/i.test(m)) return 'Check Q/AiWebBridge.kt DOM selectors, verify the active AI pane is logged in, and clear any stalled generation.';
+    if(e==='E06'||q==='P19'||q==='P20'||q==='P11'||/apply|\/trade/i.test(m)) return 'Inspect Render /dev/api/state apply timings (scan/guard/write) or verify direct Q-to-Render network RTT.';
+    if(e==='E07'||q==='P21'||/push/i.test(m)) return 'Ensure autoPush is enabled on Render /dev/api/state and confirm the GitHub PAT has contents:write scope.';
+    if(e==='E08'||/≠|sha|commit/i.test(m)) return 'Wait for Render auto-redeploy to finish or trigger a manual Render deploy to match GitHub main HEAD.';
+    if(e==='E09'||/empty map|manifest/i.test(m)) return 'Run ?action=map&repo=FFTBOT on DEV_HUB and verify GitHub API rate limit / token.';
+    if(q==='P01'||n==='S3'||/ping|ws=/i.test(m)) return 'Wake Render via /ping, inspect Render logs for restarts, and confirm Deriv WS is connected.';
+    return 'Click the red pulsing edge or node to inspect its payload diff and copy the AI Repair Packet.';
+  };
+
+  window.__teShowErr = function(ctx){
+    if(!hud || !ctx) return;
+    var lvl = String(ctx.level || 'ERR').toUpperCase();
+    var parts = [lvl === 'DRIFT' ? 'DRIFT ALERT' : 'RED ALERT'];
+    if(ctx.edgeId) parts.push(ctx.edgeId);
+    if(ctx.nodeId) parts.push(ctx.nodeId);
+    if(ctx.quantumId) parts.push(ctx.quantumId);
+    var detStr = '';
+    if(ctx.payload != null){
+      try { detStr = typeof ctx.payload === 'string' ? ctx.payload : JSON.stringify(ctx.payload); } catch(_){}
+    } else if(ctx.detail){
+      detStr = String(ctx.detail);
+    }
+    var sig = parts.join('|') + '|' + (ctx.msg || '') + '|' + detStr.slice(0, 80);
+    if(sig === lastDismissedSig && ctx.fromSync) return;
+    hud.setAttribute('data-sig', sig);
+    hud.classList.toggle('drift', lvl === 'DRIFT');
+    if(elTitle) elTitle.textContent = parts.join(' · ');
+    if(elMsg) elMsg.textContent = ctx.msg || 'Fault detected in system graph.';
+    if(elDet){
+      if(detStr){ elDet.textContent = detStr.slice(0, 320); elDet.hidden = false; }
+      else { elDet.hidden = true; }
+    }
+    if(elFix) elFix.innerHTML = '<b>FIX RECOMMENDATION:</b> ' + window.__teFixFor({ edgeId: ctx.edgeId, nodeId: ctx.nodeId, quantumId: ctx.quantumId, msg: ctx.msg, detail: detStr });
+    hud.hidden = false;
+  };
+
+  window.__teSyncFault = function(ws){
+    if(!ws) return;
+    var badEdge = null, badNode = null, i;
+    for(i=0; i<(ws.edges||[]).length; i++){ if(ws.edges[i].status === 'B'){ badEdge = ws.edges[i]; break; } }
+    if(!badEdge){
+      for(i=0; i<(ws.nodes||[]).length; i++){ if(ws.nodes[i].status === 'B'){ badNode = ws.nodes[i]; break; } }
+    }
+    if(badEdge){
+      window.__teShowErr({ fromSync: true, level: 'ERR', edgeId: badEdge.id, msg: (badEdge.label || badEdge.id) + (badEdge.badgeText ? ' (' + badEdge.badgeText + ')' : ''), payload: badEdge.diff || badEdge.lastError });
+    } else if(badNode){
+      window.__teShowErr({ fromSync: true, level: 'ERR', nodeId: badNode.id, msg: badNode.id + ' ' + (badNode.name || '') + ' reported FAULT', payload: badNode.meta });
+    }
+  };
+})();
+</script>
 <div id="zm"><button data-act="zin">+</button><button data-act="zout">−</button><button data-act="fit">FIT</button><button data-act="lab">LABELS</button></div>
 </section>
 <section id="R">
@@ -200,8 +329,9 @@ function loopSet(){const s=new Set();for(const q of w.quanta)if(q.loop===loop){s
 const ms=v=>v>=1e4?Math.round(v/1e3)+'s':v+'ms';
 const badge=e=>e.id+' · '+(e.badgeText||(e.latencyMs!=null?ms(e.latencyMs):'--'));
 function graph(){const rs=sel?hits(sel):loop!=='ALL'?loopSet():null,cls=x=>x.status+(rs&&!rs.has(x.id)?' dim':'')+(sel===x.id?' hl':'');
-return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
-+w.nodes.map(n=>`<g class="n ${cls(n)}" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x} ${n.y}h6v76h-6z"/><text x="${n.x+13}" y="${n.y+22}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+13}" y="${n.y+43}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+13}" y="${n.y+64}" style="fill:currentColor">${WORD[n.status]}</text></g>`).join('')}
+if(window.__teSyncFault)window.__teSyncFault(w);
+return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}${e.status==='B'?`<circle class="te-ring" cx="${e.bx}" cy="${e.by}" r="10"/>`:''}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
++w.nodes.map(n=>`<g class="n ${cls(n)}" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x} ${n.y}h6v76h-6z"/>${n.status==='B'?`<circle class="te-ring" cx="${n.x+n.w-14}" cy="${n.y+16}" r="8"/>`:''}<text x="${n.x+13}" y="${n.y+22}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+13}" y="${n.y+43}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+13}" y="${n.y+64}" style="fill:currentColor">${WORD[n.status]}</text></g>`).join('')}
 function tree(){const f=$('q').value.trim().toLowerCase();return['Boot & Pre-Warm','Session Init','Telemetry Parity','Hot-Apply + Push','Server Patch & Meta'].map((title,i)=>{const L='L'+(i+1),all=w.quanta.filter(q=>q.loop===L);if(!all.length||loop!=='ALL'&&loop!==L)return'';
 const hit=all.filter(q=>[q.id,q.label,q.edge,...q.files].join(' ').toLowerCase().includes(f));if(!hit.length)return'';
 return`<button class="lh" data-fold="${L}"><i class="dot ${worst(all)}"></i>${L} ${title}<span class="sp"></span><span class="m">${all.filter(q=>q.status==='O').length}/${all.length}</span></button>`+(folded.has(L)&&!f?'':hit.map(q=>{const over=q.budgetMs&&q.lastMs>q.budgetMs;return`<div class="qr ${'DB'.includes(q.status)?'x'+q.status:''} ${sel===q.id?'sel':''}" data-id="${q.id}" tabindex="0" title="${esc(q.label)}: ${WORD[q.status]}"><b class="m">${q.id}</b><i class="dot ${q.status}"></i><span>${esc(q.label)}</span><span class="m ${over?'D':'mu'}">${esc(q.lastMs??'--')}${q.budgetMs?' / '+q.budgetMs:''}ms</span>${q.budgetMs?`<div class="bar ${q.status}"><i style="width:${Math.min(100,(+q.lastMs||0)/q.budgetMs*100)}%"></i></div>`:''}</div>`}).join(''))}).join('')||'<p class="pad">No quanta to show. Clear the filter or pick FFTBOT + Q Pipeline.</p>'}
@@ -250,11 +380,13 @@ put($('ins'),inspect());$('pk').disabled=!(sel&&ent(sel));$('cnt').textContent=w
 if(filt==='SEL'&&shown!==sel){shown=sel;logFull()}}
 
 const svgEl=n=>document.createElementNS($('g').namespaceURI,n);
-function pulse(id,k){const e=byId(w.edges,id);if(!e||document.hidden||view!=='g'||calm.matches)return;
-const p=svgEl('path'),c=svgEl('circle');p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');c.setAttribute('r',7);c.style.fill=`var(--${k})`;$('fx').append(p,c);
-const len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/450),pt=p.getPointAtLength(n*len);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);n<1?requestAnimationFrame(step):(p.remove(),c.remove())})(performance.now())}
+function pulse(id,k){const e=byId(w.edges,id);if(!e||document.hidden||calm.matches)return;
+const isErr=k==='B',p=svgEl('path'),c=svgEl('circle'),r=isErr?svgEl('circle'):null;p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');c.setAttribute('r',isErr?9:7);c.style.fill=isErr?'#ff3b5c':`var(--${k})`;if(isErr){c.style.filter='drop-shadow(0 0 8px #ff3b5c)';r.setAttribute('class','te-ring');r.setAttribute('cx',e.bx);r.setAttribute('cy',e.by);r.setAttribute('r',10);$('fx').append(r)}
+$('fx').append(p,c);
+const dur=isErr?750:450,len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/dur),pt=p.getPointAtLength(n*len);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);n<1?requestAnimationFrame(step):(p.remove(),c.remove(),r&&setTimeout(()=>r.remove(),1400))})(performance.now())}
 function ingest(ev={}){const t=db[ev.workspace]||db.fft,l={ts:ev.ts??Date.now(),level:String(ev.level||'INFO').toUpperCase(),loop:ev.loop,quantumId:ev.quantumId,edgeId:ev.edgeId,nodeId:ev.nodeId,ms:ev.ms,msg:ev.msg||'',payload:ev.payload};
 t.logs.push(l);t.logs.length>2000&&t.logs.splice(0,500);
+if(l.level==='ERR'||l.level==='DRIFT'){if(l.edgeId)pulse(l.edgeId,l.level==='ERR'?'B':'D');if(window.__teShowErr)window.__teShowErr(l);}
 if(t===w){logAdd(l);l.edgeId&&pulse(l.edgeId,LV[l.level]||'A')}paint()}
 const note=(msg,level='INFO')=>ingest({level,msg,workspace:w.id});
 function up(kind,id,p={}){const x=byId((db[p.workspace]||db.fft)[kind],id);if(!x)return false;Object.assign(x,p,{id});p.status!=null&&(x.status=K(p.status));x.updated=ist();paint();return true}
