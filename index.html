@@ -175,7 +175,7 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
     if(e==='E02'||q==='P03'||/bal\s*null|deriv/i.test(m)) return 'Check Deriv WebSocket connection on Render /status and confirm the Deriv API token is valid.';
     if(e==='E03'||q==='P06'||q==='P22'||/ptr|specs|dev_hub/i.test(m)) return 'Align DEV_HUB_URL in Q/DevHubClient.kt to pinned deployment P38lBK4w and re-run devhub-deploy.ps1.';
     if(e==='E04'||q==='P12'||/parity|delta|Δ\$|hotcache/i.test(m)) return 'Trigger ?action=hotcache&scope=today&refresh=1 on DEV_HUB and confirm UTC_DAY (05:30 IST) cutoff parity.';
-    if(e==='E05'||n==='S2'||/ready|timeout|dom/i.test(m)) return 'Check Q/AiWebBridge.kt DOM selectors, verify the active AI pane is logged in, and clear any stalled generation.';
+    if(e==='E05'||n==='S2'||/gemini|429|404|voice|live|vision|ready|timeout/i.test(m)) return 'Verify Firebase /splitView/keys/geminiKey.json, check GeminiApiClient fallback (gemini-4-hydrogen -> 3.5/3.1-flash-lite), or tap BRAIN HUD in Q to inspect WS/DOM/Vision.';
     if(e==='E06'||q==='P19'||q==='P20'||q==='P11'||/apply|\/trade/i.test(m)) return 'Inspect Render /dev/api/state apply timings (scan/guard/write) or verify direct Q-to-Render network RTT.';
     if(e==='E07'||q==='P21'||/push/i.test(m)) return 'Ensure autoPush is enabled on Render /dev/api/state and confirm the GitHub PAT has contents:write scope.';
     if(e==='E08'||/≠|sha|commit/i.test(m)) return 'Wait for Render auto-redeploy to finish or trigger a manual Render deploy to match GitHub main HEAD.';
@@ -245,53 +245,53 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
    unless the patch/event sets .workspace. Probe ids: pointer, commit, telemetry, latency, liveness. */
 (()=>{'use strict';
 // id|name|x|y|w|description|files
-const N=`S1|Q Controller APK|270|50|180|888znq/Q Android APK: Kotlin dual-WebView host, LocalRepoCache RAM mirror, DevHubClient, AiWebBridge, PatchOrchestrator, AUTO_TEST receiver.|DevHubClient.kt,AiWebBridge,PatchOrchestrator,LocalRepoCache
-S2|Claude Web DOM|0|50|180|Reasoning oracle inside Q's WebView, coupled by DOM selectors and the text contracts READY, ===PULL===, ===SPLIT===, ===END_PATCH===.|AiWebBridge
+const N=`S1|Q v5.0 Single-Pane|270|50|180|888znq/Q Android APK: Full-screen FFTBOT WebView, Gemini 4 Live Voice+Vision, Brain HUD, A11Y Hot-DOM, 24f RAM mirror, Direct API v5.0.|MainActivity.kt,GeminiLiveVoice.kt,GeminiBrainInspector.kt,PatchOrchestrator.kt,LocalRepoCache.kt
+S2|Gemini 4 Live & API|0|50|180|Direct Google AI plane: models/gemini-4-live (Bidi audio + 3s JPEG vision + DOM tools) & Direct REST v5.0 (gemini-4-hydrogen -> 3.5/3.1-flash-lite).|GeminiApiClient.kt,DirectApiPatchLoop.kt,Gemini4LiveConfig.kt
 S3|FFTBOT Render Live|560|50|260|888znq/FFTBOT Node.js trading server: /ping, /status, /trade, /dev/api/apply, /dev/api/push, /dev/api/rollback.|src/devpatch.js
 S4|DEV_HUB Ledger|270|470|180|DEV_HUB v4.1 Apps Script: LIVE_STATE, TRADES_LOG, DAILY_HISTORY, PATCH_AUDIT, REPO_MANIFEST, Drive mirror, fallback patcher, 5m and daily cron.|DEV_HUB v4.1
-S5|GitHub·Firebase·Deriv|560|470|260|Durable truth: GitHub main history, Firebase RTDB boot secrets, Deriv WebSocket feed.|GitHub main,Firebase RTDB,Deriv WS
-S6|PC Toolchain|0|470|180|Windows 11 bare-metal build, test and deploy scripts.|q-dev.ps1,q-autotest.ps1,devhub-deploy.ps1`;
+S5|GitHub · Firebase · Deriv|560|470|260|Durable truth: GitHub main history, Firebase RTDB secrets & SSE flight recorder, Deriv WebSocket feed.|GitHub main,Firebase RTDB,Deriv WS
+S6|PC Toolchain|0|470|180|Windows 11 bare-metal build, USB deploy, full ADB permission/A11Y grant, and 3-step test scripts.|local_deploy.ps1,adb_grant_all.ps1,forced_3step_test.ps1,devhub-deploy.ps1`;
 // id|from|to|bidirectional|budgetMs|path|badgeX|badgeY|label|invariant|failureSig|files
-const E=`E01|S5|S3|0|3000|M590 470V126|590|180|Firebase Boot Secret Hydration|GITHUB_TOKEN syncs on Render start in under 3000ms|Missing token, pushes fail silently. Gate push on hydration|Firebase RTDB
+const E=`E01|S5|S3|0|3000|M590 470V126|590|180|Firebase Boot Secret Hydration|GITHUB_TOKEN & geminiKey sync on start in under 3000ms|Missing token, pushes or Gemini calls fail silently. Gate on hydration|Firebase RTDB
 E02|S5|S3|0|0|M655 470V126|655|250|Deriv WS Market and Trade Feed|UTC_DAY balance and trades stream is live|bal:null or empty trades. Wait for warm socket|Deriv WS
 E03|S1|S4|1|0|M340 126V470|340|290|Q ↔ DEV_HUB Contract|Pinned deployment URL, ?action=prompt, specs= slice, body.payload unwrap, open_no_key auth|Pointer drift or payload shape mismatch. Re-pin URL|DevHubClient.kt
 E04|S3|S4|1|0|M560 110L430 470|495|290|5m Cron Telemetry and PnL Parity|/trade equals HotCache 1:1 per UTC_DAY including MG Step|PnL or MG Step delta. Check Sheet '@' text format|pollFftbotLive_,/trade
-E05|S1|S2|1|0|M270 88H180|225|88|AI DOM Automation Bridge|Inject, send, INFO vs PATCH stream watch, explicitEnd=true|Selector change or truncated stream|AiWebBridge
+E05|S1|S2|1|0|M270 88H180|225|88|Direct Gemini API + Live Voice|Bidi WS (gemini-4-live audio+JPEG+DOM) & REST v5.0 (gemini-4-hydrogen -> flash-lite fallback)|429/404 model error, WS drop, or missing exact_values|GeminiLiveVoice.kt,GeminiApiClient.kt,DirectApiPatchLoop.kt
 E06|S1|S3|0|250|M450 88H560|505|88|Direct Fast-Path Plane|/trade under 250ms; apply under 400ms E2E and 40ms server; graph=0ms|Latency over budget. Profile apply stages|src/devpatch.js,/dev/api/apply
 E07|S3|S5|0|5000|M785 126V470|785|390|Async BG GitHub Commit|Non-blocking persistence under 5000ms with SHA conflict guard|409 SHA drift or restart race|/dev/api/push
 E08|S5|S3|0|0|M720 470V126|720|320|Tier 1 Auto-Redeploy Loop|main webhook, Render rebuild, lastRestartEpoch advances|Epoch stuck. Check webhook and rollback guard|/dev/api/rollback
 E09|S4|S5|1|0|M450 508H560|505|508|Mirror and Fallback Sync|GitHub tree = Drive mirror = REPO_MANIFEST, prev_blob_sha kept|Manifest SHA mismatch. Re-sync tree|REPO_MANIFEST
-E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|Meta-Deploy Pipeline (S1 and S4)|clasp pinned deploy with one doGet; Gradle build and ADB AUTO_TEST|Unpinned version or E2E failure|devhub-deploy.ps1,q-dev.ps1`;
+E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|Meta-Deploy & ADB Grant Pipeline|Gradle USB deploy + adb_grant_all.ps1 (A11Y + Restricted Settings + 32 perms) + clasp pinned deploy|PermGate lock or A11Y null on Android 16 -> run adb_grant_all.ps1|local_deploy.ps1,adb_grant_all.ps1,devhub-deploy.ps1`;
 // id|loop|label|node|edge|budgetMs (0 = none given)|upstream|crossDeps|files|invariant|failureSig
 const P=`P01|1|Render Process Boot|S3|E01|0||P21|boot_id,lastRestartEpoch|lastRestartEpoch advances only on an intended restart|Ephemeral disk wipe reverts files. Confirm BG push landed
-P02|1|Firebase Key Hydration|S3|E01|3000|P01|P21|GITHUB_TOKEN,Firebase RTDB|GITHUB_TOKEN loaded before first push|Missed async load breaks P21 silently. Gate on token
+P02|1|Firebase Key Hydration|S3|E01|3000|P01|P21|GITHUB_TOKEN,geminiKey,Firebase RTDB|GITHUB_TOKEN & geminiKey loaded before first API call or push|Missed async load breaks P08/P21 silently. Gate on keys
 P03|1|Deriv WS Connect|S3|E02|0|P01|P11,P12|Deriv WS|Balance non-null and trades loaded before /trade is trusted|Cold WS returns bal:null. Hold parity until warm
-P04|1|Q WebViews + AUTO_TEST|S1|E10|0|||AUTO_TEST receiver|Both WebViews and receiver ready before intents|Broadcast dropped. Check receiver registration
-P05|1|LocalRepoCache Pre-Warm|S1|E06|0|P04|P19|LocalRepoCache,public/index.html|RAM mirror byte-equals live public/index.html|Stale RAM breaks P19 anchor. Re-warm
+P04|1|Q Single-Pane + A11Y + HUD|S1|E10|0|||MainActivity.kt,MyAccessibilityService.kt,GeminiBrainInspector.kt|Full-screen FFTBOT WebView, Accessibility Hot-DOM, Brain HUD, and AUTO_TEST armed|PermGate locked (A11Y null) or WebView error. Run adb_grant_all.ps1
+P05|1|LocalRepoCache 24f RAM Mirror|S1|E06|0|P04|P19|LocalRepoCache.kt,public/index.html|24/24 FFTBOT files mirrored in RAM and byte-equal to live repo|Stale RAM breaks P15/P19 anchor. Re-warm mirror
 P06|2|Q → ?action=prompt|S1|E03|0|P04|E03|DevHubClient.kt|DevHubClient URL equals live clasp deployment ID|URL pointer drift. Align with pinned deploy
 P07|2|buildFirstPromptPack_|S4|E03|0|P06||buildFirstPromptPack_,HotCache|MAP (300s cache) and HotCache assembled in full|Stale or partial pack. Invalidate MAP cache
-P08|2|DOM Inject + Send|S1|E05|0|P07|E05|AiWebBridge|Textarea and Send selectors resolve|Claude UI changed. Update selectors
-P09|2|READY Confirmation|S2|E05|0|P08||AiWebBridge|Stream contains READY; button turns RED to CYAN|Button stays RED. Inspect stream capture
-P10|3|Intent Classifier|S1|E05|0|P09||PatchOrchestrator|TRADE QUERY and CODE PATCH route separately|Misroute. Check classifier rules
-P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,PatchOrchestrator|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
+P08|2|Gemini 4 Live WS + Vision/DOM|S1|E05|0|P07|E05|GeminiLiveVoice.kt,Gemini4LiveConfig.kt,GeminiBrainInspector.kt|Bidi WS models/gemini-4-live open with PCM audio, 3s JPEG frames, WebView DOM & A11Y DOM|WS drop, missing RECORD_AUDIO, or invalid geminiKey
+P09|2|API v5.0 Key + Context Armed|S2|E05|0|P08||DirectApiPatchLoop.kt,GeminiApiClient.kt|geminiKey resolved from Firebase, init pack hydrated, REST + Voice v5.0 READY|Key empty or HTTP 404/429 model error. Verify fallback chain
+P10|3|Voice Tool / Intent Router|S1|E05|0|P09||GeminiLiveVoice.kt,PatchOrchestrator.kt|get_live_trades, inspect_screen_dom, ask_gemini_pro, read_repo_code, patch_fftbot_repo route cleanly|Tool schema mismatch or missing exact_values arg
+P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,PatchOrchestrator.kt|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
 P12|3|5m Cron pollFftbotLive_|S4|E04|0|P03|E04|pollFftbotLive_,LIVE_STATE|Date cells stay text via setNumberFormat('@')|Sheets Date coercion corrupts parity. Format before write
 P13|3|Daily Rollup 05:35 IST|S4|E04|0|P12||DAILY_HISTORY|Rollup aligned to the UTC_DAY boundary|Trades in wrong day. Use UTC day keys
-P14|3|INFO Reply Capture|S1|E05|0|P10||AiWebBridge|Only nodes beyond base count are read|Stale reply captured. Reset base before send
-P15|4|RAM Auto-Slice 4800c|S1|E06|20|P10,P05|P19|LocalRepoCache|Slice bytes equal Render disk|Byte parity lost, anchor misses. Resync
-P16|4|3-in-1 Payload Builder|S1|E05|0|P15||PatchOrchestrator|Prompt + numbered slice + ===SPLIT=== contract|Contract marker missing. Rebuild payload
-P17|4|PATCH Mode Capture|S2|E05|0|P16||AiWebBridge|explicitEnd=true on ===END_PATCH===|Truncated patch. Wait for end marker
-P18|4|Tier 2 / Tier 1 Router|S1|E06|0|P17||PatchOrchestrator|public/* autoPush:false; .js autoPush:true|Wrong tier: lost or double deploy
+P14|3|Gemini Voice / Trade Reply|S2|E05|0|P10,P11||GeminiLiveVoice.kt,DirectApiPatchLoop.kt,GeminiApiClient.kt|Exact live /trade numbers spoken via gemini-4-live or returned via flash-lite/hydrogen|Fabricated numbers or API error. Enforce get_live_trades()
+P15|4|0ms RAM Auto-Slice (24k)|S1|E06|50|P10,P05|P19|LocalRepoCache.kt,DirectApiPatchLoop.kt|localAutoSlice hits target lines from RAM in <50ms (HTTP fallback up to 24k)|Stale RAM or truncation causes extra PULL round or anchor miss
+P16|4|Voice->API Patch Contract|S1|E05|0|P15||DirectApiPatchLoop.kt,GeminiLiveVoice.kt|Self-contained instruction + exact_values + numbered RAM slice + ===SPLIT=== contract|Vague phrase ('as requested') or missing ===SPLIT=== marker
+P17|4|Gemini 4 Hydrogen Patch Gen|S2|E05|0|P16||GeminiApiClient.kt,DirectApiPatchLoop.kt|gemini-4-hydrogen (fallback 3.5/3.1-flash-lite) emits valid ==== FILE: + ===SPLIT=== diff in <=3 rounds|HTTP 429/404, PULL limit hit, or malformed diff block
+P18|4|Tier 2 / Tier 1 Router|S1|E06|0|P17||PatchOrchestrator.kt|public/* autoPush:false; .js autoPush:true|Wrong tier: lost or double deploy
 P19|4|Render /dev/api/apply|S3|E06|40|P18|P20|src/devpatch.js,/dev/api/apply|scan=3 guard=15 graph=0 write=5|No duplicate check or cold graph. Profile stages
-P20|4|RAM Patch + Reload|S1|E06|400|P19|P15,P19|LocalRepoCache|RAM updated with every applied patch|2nd consecutive patch fails. Update RAM first
+P20|4|RAM Patch + Single-Pane Reload|S1|E06|400|P19|P15,P19|LocalRepoCache.kt,PatchOrchestrator.kt,MainActivity.kt|RAM updated, FFTBOT WebView reloaded, and Gemini 4 Live receives [SYSTEM UPDATE]|2nd consecutive patch fails or voice misses confirmation
 P21|4|Async /dev/api/push|S3|E07|5000|P19,P02|P23|/dev/api/push|Commit lands with matching SHA|Restart race or 409 SHA drift. Refetch and retry
 P22|5|Fallback CODE_PATCH|S4|E03|0|P18,P06|E03|CODE_PATCH,PATCH_AUDIT|body.payload unwrapped; open_no_key POST auth|Payload undefined or POST rejected. Unwrap body.payload
 P23|5|Redeploy Poll + ROLLBACK|S3|E08|0|P21,P22|P01,E09|/dev/api/rollback,REPO_MANIFEST|lastRestartEpoch advances; prev_blob_sha valid|Unsafe rollback. Verify prev_blob_sha
-P24|5|PC Toolchain Deploy|S6|E10|0|||devhub-deploy.ps1,q-dev.ps1,q-autotest.ps1|clasp pinned @ver with one doGet; logcat -c before test|Unpinned deploy or stale log pass`;
+P24|5|PC Toolchain + ADB Grant All|S6|E10|0|||local_deploy.ps1,adb_grant_all.ps1,forced_3step_test.ps1,devhub-deploy.ps1|USB deploy + adb_grant_all.ps1 grants Restricted Settings, 32+ perms, and Accessibility|A11Y null on Android 16 -> run adb_grant_all.ps1`;
 const SN=`S1|Subsystem A|0|250|180|Placeholder. Define this subsystem in WORKSPACES.|
 S2|Subsystem B|560|250|260|Placeholder. Define this subsystem in WORKSPACES.|`,
 SE=`E01|S1|S2|1|0|M180 288H560|370|288|Placeholder contract|Define the contract for this interaction|Not declared|`;
-const WORKSPACES={fft:{name:'FFTBOT + Q Pipeline',nodes:N,edges:E,quanta:P},extos:{name:'EXTOS / Vani Studio',nodes:SN,edges:SE,quanta:''},drvbot:{name:'DRVBOT Bridge',nodes:SN,edges:SE,quanta:''}};
-const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','RAM slice <30ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200']];
+const WORKSPACES={fft:{name:'FFTBOT + Q v5.0 (G4 Live)',nodes:N,edges:E,quanta:P},extos:{name:'EXTOS / Vani Studio',nodes:SN,edges:SE,quanta:''},drvbot:{name:'DRVBOT Bridge',nodes:SN,edges:SE,quanta:''}};
+const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','0ms RAM slice <50ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200']];
 const WORD={S:'STANDBY',O:'NOMINAL',D:'DRIFT',B:'BROKEN'},TYPE={S:'NODE',E:'EDGE',P:'QUANTUM'},LV={INFO:'A',OK:'O',DRIFT:'D',ERR:'B'},KEY='third_eye_config_v1';
 const F='firebaseDbUrl,firebaseAuth,renderUrl,devHubUrl,githubOwner,githubRepo,clientRepo,githubPat,pollIntervalSec'.split(',');
 const $=i=>document.getElementById(i);
@@ -316,7 +316,7 @@ const worst=a=>['B','D','S'].find(k=>a.some(x=>x.status===k))||'O';
 const bad=()=>{for(const k of'BD')for(const a of[w.edges,w.quanta,w.nodes]){const x=a.find(i=>i.status===k);if(x)return x}};
 function sys(){const b=bad(),p=Object.values(w.probes);if(b?.status==='B'||p.some(x=>x.status==='B'))return'B';if(b||p.some(x=>x.status==='D'))return'D';return w.edges.every(e=>e.status==='O')?'O':'S'}
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
-const red=s=>{const c=cfg();for(const v of[c.githubPat,c.firebaseAuth])if(v)s=s.split(v).join('[REDACTED]');return s.replace(/gh[pousr]_\w+|github_pat_\w+|AIza[\w-]{20,}/g,'[REDACTED]')};
+const red=s=>{const c=cfg();for(const v of[c.githubPat,c.firebaseAuth])if(v)s=s.split(v).join('[REDACTED]');return s.replace(/gh[pousr]_\w+|github_pat_\w+|AIza[\w-]{20,}|AQ\.[\w.-]{20,}/g,'[REDACTED]')};
 const paint=()=>{due||=requestAnimationFrame(render)};
 const put=(el,h)=>{el._h!==h&&(el.innerHTML=el._h=h)};
 
@@ -532,6 +532,7 @@ logFull();render();
   let sse = null;
   let running = false;
   let runtimeGhPat = '';
+  let runtimeGeminiKey = '';
   const seenFbKeys = new Set();
 
   const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
@@ -588,13 +589,16 @@ logFull();render();
       TE.ingestEvent({ level: 'DRIFT', loop: 'L1', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase config pull fallback -> localStorage' });
     }
 
-    // Optional fallback: reuse existing /splitView/keys.json GH token in memory to avoid 60 req/hr GitHub cap
-    if (!merged.githubPat) {
-      const kr = await timedFetch(`${fb}/splitView/keys.json${authQ}`);
-      if (kr.ok && kr.json && typeof kr.json === 'object') {
+        // Reuse /splitView/keys.json in memory for GitHub rate limit & zero-token S2 Gemini 4 model liveness probe
+    const kr = await timedFetch(`${fb}/splitView/keys.json${authQ}`);
+    if (kr.ok && kr.json && typeof kr.json === 'object') {
+      runtimeGeminiKey = String(kr.json.geminiKey || kr.json.GEMINI_API_KEY || '').trim();
+      if (!merged.githubPat) {
         runtimeGhPat = String(kr.json.ghToken || kr.json.GH_TOKEN || kr.json.githubToken || kr.json.github_token || kr.json.token || '').trim();
+      } else {
+        runtimeGhPat = merged.githubPat;
       }
-    } else {
+    } else if (merged.githubPat) {
       runtimeGhPat = merged.githubPat;
     }
     return merged;
@@ -722,7 +726,7 @@ logFull();render();
       const [
         rPing, rStatus, rTrade, rDevState,
         hHealth, hHot, hMap, hSlice,
-        gBotCommit, gClientCommit, gClientKt
+        gBotCommit, gClientCommit, gClientKt, gApiMeta
       ] = await Promise.all([
         renderUrl ? timedFetch(renderUrl + '/ping') : null,
         renderUrl ? timedFetch(renderUrl + '/status') : null,
@@ -736,8 +740,26 @@ logFull();render();
         devHubUrl && repo ? timedFetch(`${devHubUrl}?action=slice&repo=${encodeURIComponent(repo)}&specs=server.js:1-2&live=0&format=raw`) : null,
         owner && repo ? timedFetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers: ghHeaders(c) }) : null,
         owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/commits/main`, { headers: ghHeaders(c) }) : null,
-        fetchClientKt(c)
+        fetchClientKt(c),
+        runtimeGeminiKey ? timedFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen?key=' + encodeURIComponent(runtimeGeminiKey)) : null
       ]);
+
+            // 0. DIRECT GEMINI 4 API PLANE (S2 / E05 — zero-token model metadata probe)
+      if (gApiMeta) {
+        const gOk = !!(gApiMeta.ok && gApiMeta.json && gApiMeta.json.name);
+        TE.updateNode('S2', {
+          status: gOk ? 'O' : 'B',
+          version: gOk ? 'g4-live + hydrogen' : ('API ' + (gApiMeta.status || 'ERR')),
+          meta: { voiceModel: 'gemini-4-live', coderModel: 'gemini-4-hydrogen', fallback: '3.5/3.1-flash-lite', probeMs: gApiMeta.ms, err: gOk ? null : (gApiMeta.error || ('HTTP ' + gApiMeta.status)) }
+        });
+        TE.updateEdge('E05', {
+          status: gOk ? 'O' : 'B',
+          latencyMs: gApiMeta.ms,
+          badgeText: gOk ? ('g4 ' + gApiMeta.ms + 'ms') : ('API ' + (gApiMeta.status || 'ERR')),
+          diff: gOk ? null : { expected: 'HTTP 200 models/gemini-4-hydrogen', actual: gApiMeta.error || ('HTTP ' + gApiMeta.status) }
+        });
+        TE.updateQuantum('P09', { status: gOk ? 'O' : 'B', lastMs: gApiMeta.ms, lastError: gOk ? null : (gApiMeta.error || ('HTTP ' + gApiMeta.status)) });
+      }
 
       // 1. POINTER PARITY
       const qSha = gClientCommit?.json?.sha ? gClientCommit.json.sha.slice(0, 7) : '';
