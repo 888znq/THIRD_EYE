@@ -181,6 +181,8 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
     if(e==='E08'||/≠|sha|commit/i.test(m)) return 'Wait for Render auto-redeploy to finish or trigger a manual Render deploy to match GitHub main HEAD.';
     if(e==='E09'||/empty map|manifest/i.test(m)) return 'Run ?action=map&repo=FFTBOT on DEV_HUB and verify GitHub API rate limit / token.';
     if(q==='P01'||n==='S3'||/ping|ws=/i.test(m)) return 'Wake Render via /ping, inspect Render logs for restarts, and confirm Deriv WS is connected.';
+if(e==='E10'||q==='P24'||/ota|shizuku|a11y|perm/i.test(m)) return 'Run local_deploy.ps1 (auto-runs adb_grant_all.ps1 for 66 perms + Shizuku + A11y) or broadcast com.q.app.AUTO_TEST --es cmd ota_kick.';
+if(/mic|fastvoice|rms=0/i.test(m)) return 'Verify Universal Mic Arbitration: Normal (Green Orb) runs FastVoice; IDE (Sparkle) stops FastVoice for exclusive Gemini 4 Live mic access.';
     return 'Click the red pulsing edge or node to inspect its payload diff and copy the AI Repair Packet.';
   };
 
@@ -230,7 +232,7 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
 </section>
 <section id="R">
 <div class="sc" id="ins"></div>
-<button id="pk" data-act="packet">COPY AI REPAIR PACKET</button>
+<div id="pkbar" style="display:flex;gap:6px;margin:6px"><button id="pk" style="flex:1;margin:0" data-act="packet">COPY AI REPAIR PACKET</button><button id="pkq" style="flex:1;margin:0;background:var(--O);border-color:var(--O);color:var(--bg);font-weight:800" data-act="sendq" hidden>SEND TO Q PAYLOAD</button></div>
 <div id="rec">
 <div class="rh"><b>FLIGHT RECORDER</b><span class="m mu" id="cnt"></span><span class="sp"></span><button id="pause" data-act="pause">PAUSE</button><button data-act="clr">CLEAR</button><button data-f="ALL">ALL</button><button data-f="ERR">ERR/DRIFT</button><button data-f="SEL">SELECTED</button><input id="s" placeholder="Search events" aria-label="Search events"></div>
 <div class="sc" id="log"></div>
@@ -245,54 +247,66 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
    unless the patch/event sets .workspace. Probe ids: pointer, commit, telemetry, latency, liveness. */
 (()=>{'use strict';
 // id|name|x|y|w|description|files
-const N=`S1|Q v5.0 Single-Pane|270|50|180|888znq/Q Android APK: Full-screen FFTBOT WebView, Gemini 4 Live Voice+Vision, Brain HUD, A11Y Hot-DOM, 24f RAM mirror, Direct API v5.0.|MainActivity.kt,GeminiLiveVoice.kt,GeminiBrainInspector.kt,PatchOrchestrator.kt,LocalRepoCache.kt
-S2|Gemini 4 Live & API|0|50|180|Direct Google AI plane: models/gemini-4-live (Bidi audio + 3s JPEG vision + DOM tools) & Direct REST v5.0 (gemini-4-hydrogen -> 3.5/3.1-flash-lite).|GeminiApiClient.kt,DirectApiPatchLoop.kt,Gemini4LiveConfig.kt
-S3|FFTBOT Render Live|560|50|260|888znq/FFTBOT Node.js trading server: /ping, /status, /trade, /dev/api/apply, /dev/api/push, /dev/api/rollback.|src/devpatch.js
-S4|DEV_HUB Ledger|270|470|180|DEV_HUB v4.1 Apps Script: LIVE_STATE, TRADES_LOG, DAILY_HISTORY, PATCH_AUDIT, REPO_MANIFEST, Drive mirror, fallback patcher, 5m and daily cron.|DEV_HUB v4.1
-S5|GitHub · Firebase · Deriv|560|470|260|Durable truth: GitHub main history, Firebase RTDB secrets & SSE flight recorder, Deriv WebSocket feed.|GitHub main,Firebase RTDB,Deriv WS
-S6|PC Toolchain|0|470|180|Windows 11 bare-metal build, USB deploy, full ADB permission/A11Y grant, and 3-step test scripts.|local_deploy.ps1,adb_grant_all.ps1,forced_3step_test.ps1,devhub-deploy.ps1`;
+const N=`S1|Q v6.0 Unified IDE|270|50|180|888znq/Q Always-IDE APK: 2-row Obsidian Dock, 11-repo switcher (GitHubRepoEngine), Draft-First Payload Capsule, QMiniClaudePane, FastVoice <-> G4 Live mic arbitration, QAutoUpdater + QHotTheme/QHotUi.|MainActivity.kt,GitHubRepoEngine.kt,PatchOrchestrator.kt,LocalRepoCache.kt,GeminiLiveVoice.kt,QMiniClaudePane.kt
+S2|AI Plane: G4 Live + Pane|0|50|180|Hybrid AI plane: models/gemini-4-live (audio + JPEG vision + DOM drafting via set_prompt/click_payload), Universal AI Web Pane (ClaudeAskBridge), Direct REST fallback (gemini-4-hydrogen).|GeminiLiveVoice.kt,ClaudeAskBridge.kt,GeminiApiClient.kt,DirectApiPatchLoop.kt
+S3|Live Targets: Render + Pages|560|50|260|888znq/FFTBOT Render live server (/ping, /status, /trade, /dev/api/apply, /dev/api/push) + GitHub Pages live web apps (888znq.github.io/*).|src/devpatch.js,GitHub Pages
+S4|DEV_HUB Ledger|270|470|180|DEV_HUB v4.1 Apps Script: LIVE_STATE, TRADES_LOG, DAILY_HISTORY, PATCH_AUDIT, REPO_MANIFEST, Drive mirror, fallback patcher, 5m & daily cron.|DEV_HUB v4.1
+S5|GitHub · Firebase · Deriv|560|470|260|Durable truth: GitHub Git Data API atomic commits, CI Releases (build-apk.yml), Firebase RTDB secrets + /third_eye_audit/q_device.json + SSE flight recorder, Deriv WS.|GitHub main,Firebase RTDB,Deriv WS
+S6|PC Toolchain + CI OTA|0|470|180|Windows 11 local_deploy.ps1, adb_grant_all.ps1 + q_grant_all.sh (66 perms + Shizuku + A11y), q_force_test.ps1, and monotonic-epoch CI silent Shizuku OTA.|local_deploy.ps1,adb_grant_all.ps1,q_force_test.ps1,QAutoUpdater.kt`;
 // id|from|to|bidirectional|budgetMs|path|badgeX|badgeY|label|invariant|failureSig|files
 const E=`E01|S5|S3|0|3000|M590 470V126|590|180|Firebase Boot Secret Hydration|GITHUB_TOKEN & geminiKey sync on start in under 3000ms|Missing token, pushes or Gemini calls fail silently. Gate on hydration|Firebase RTDB
 E02|S5|S3|0|0|M655 470V126|655|250|Deriv WS Market and Trade Feed|UTC_DAY balance and trades stream is live|bal:null or empty trades. Wait for warm socket|Deriv WS
 E03|S1|S4|1|0|M340 126V470|340|290|Q ↔ DEV_HUB Contract|Pinned deployment URL, ?action=prompt, specs= slice, body.payload unwrap, open_no_key auth|Pointer drift or payload shape mismatch. Re-pin URL|DevHubClient.kt
 E04|S3|S4|1|0|M560 110L430 470|495|290|5m Cron Telemetry and PnL Parity|/trade equals HotCache 1:1 per UTC_DAY including MG Step|PnL or MG Step delta. Check Sheet '@' text format|pollFftbotLive_,/trade
-E05|S1|S2|1|0|M270 88H180|225|88|Direct Gemini API + Live Voice|Bidi WS (gemini-4-live audio+JPEG+DOM) & REST v5.0 (gemini-4-hydrogen -> flash-lite fallback)|429/404 model error, WS drop, or missing exact_values|GeminiLiveVoice.kt,GeminiApiClient.kt,DirectApiPatchLoop.kt
-E06|S1|S3|0|250|M450 88H560|505|88|Direct Fast-Path Plane|/trade under 250ms; apply under 400ms E2E and 40ms server; graph=0ms|Latency over budget. Profile apply stages|src/devpatch.js,/dev/api/apply
-E07|S3|S5|0|5000|M785 126V470|785|390|Async BG GitHub Commit|Non-blocking persistence under 5000ms with SHA conflict guard|409 SHA drift or restart race|/dev/api/push
-E08|S5|S3|0|0|M720 470V126|720|320|Tier 1 Auto-Redeploy Loop|main webhook, Render rebuild, lastRestartEpoch advances|Epoch stuck. Check webhook and rollback guard|/dev/api/rollback
+E05|S1|S2|1|0|M270 88H180|225|88|G4 Live + Universal AI Pane|Exclusive mic arbitration, set_prompt draft -> click_payload fire, ClaudeAskBridge & Direct REST fallback|WS drop, mic clash, AI pane stall, or thread violation|GeminiLiveVoice.kt,ClaudeAskBridge.kt,DirectApiPatchLoop.kt
+E06|S1|S3|0|250|M450 88H560|505|88|Direct Fast-Path & Pages Plane|FFTBOT /trade <250ms & apply <400ms E2E; universal repos reload Pages/web live|Latency over budget or stale WebView cache|src/devpatch.js,GitHubRepoEngine.kt
+E07|S3|S5|0|5000|M785 126V470|785|390|Atomic GitHub Commit + BG Push|FFTBOT Render BG push <5s; non-FFTBOT transactional Git Data API atomic commit|409 SHA drift, missing PAT, or syntax guard reject|/dev/api/push,GitHubRepoEngine.kt
+E08|S5|S3|0|0|M720 470V126|720|320|Render & GitHub Pages Deploy|main push triggers Render rebuild (lastRestartEpoch) or Pages build poll -> reload|Epoch stuck or Pages workflow failed|/dev/api/rollback,GitHubRepoEngine.kt
 E09|S4|S5|1|0|M450 508H560|505|508|Mirror and Fallback Sync|GitHub tree = Drive mirror = REPO_MANIFEST, prev_blob_sha kept|Manifest SHA mismatch. Re-sync tree|REPO_MANIFEST
-E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|Meta-Deploy & ADB Grant Pipeline|Gradle USB deploy + adb_grant_all.ps1 (A11Y + Restricted Settings + 32 perms) + clasp pinned deploy|PermGate lock or A11Y null on Android 16 -> run adb_grant_all.ps1|local_deploy.ps1,adb_grant_all.ps1,devhub-deploy.ps1`;
+E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|USB Deploy + CI Shizuku OTA|local_deploy.ps1 + 66 ADB perms + Shizuku + A11y; monotonic epoch CI release promotes silently via QAutoUpdater|PermGate lock, A11y unbound, or stale APK versionCode|local_deploy.ps1,q_grant_all.sh,QAutoUpdater.kt`;
 // id|loop|label|node|edge|budgetMs (0 = none given)|upstream|crossDeps|files|invariant|failureSig
 const P=`P01|1|Render Process Boot|S3|E01|0||P21|boot_id,lastRestartEpoch|lastRestartEpoch advances only on an intended restart|Ephemeral disk wipe reverts files. Confirm BG push landed
 P02|1|Firebase Key Hydration|S3|E01|3000|P01|P21|GITHUB_TOKEN,geminiKey,Firebase RTDB|GITHUB_TOKEN & geminiKey loaded before first API call or push|Missed async load breaks P08/P21 silently. Gate on keys
 P03|1|Deriv WS Connect|S3|E02|0|P01|P11,P12|Deriv WS|Balance non-null and trades loaded before /trade is trusted|Cold WS returns bal:null. Hold parity until warm
-P04|1|Q Single-Pane + A11Y + HUD|S1|E10|0|||MainActivity.kt,MyAccessibilityService.kt,GeminiBrainInspector.kt|Full-screen FFTBOT WebView, Accessibility Hot-DOM, Brain HUD, and AUTO_TEST armed|PermGate locked (A11Y null) or WebView error. Run adb_grant_all.ps1
-P05|1|LocalRepoCache 24f RAM Mirror|S1|E06|0|P04|P19|LocalRepoCache.kt,public/index.html|24/24 FFTBOT files mirrored in RAM and byte-equal to live repo|Stale RAM breaks P15/P19 anchor. Re-warm mirror
+P04|1|Always-IDE Dock + A11y + Mic|S1|E10|0|||MainActivity.kt,MyAccessibilityService.kt,FastVoiceService.kt|2-row Obsidian Dock, 11-repo strip, A11y bound, Normal(FastVoice) <-> IDE(G4 Live) exclusive mic|A11y unbound, mic clash, or dock layout drift. Run adb_grant_all.ps1
+P05|1|Multi-Repo RAM Mirror|S1|E06|0|P04|P19|LocalRepoCache.kt,GitHubRepoEngine.kt|Active repo hydrated in RAM (0ms slice) and byte-equal to GitHub main|Stale RAM breaks P15/P19 anchor. Re-warm on repo switch
 P06|2|Q → ?action=prompt|S1|E03|0|P04|E03|DevHubClient.kt|DevHubClient URL equals live clasp deployment ID|URL pointer drift. Align with pinned deploy
 P07|2|buildFirstPromptPack_|S4|E03|0|P06||buildFirstPromptPack_,HotCache|MAP (300s cache) and HotCache assembled in full|Stale or partial pack. Invalidate MAP cache
-P08|2|Gemini 4 Live WS + Vision/DOM|S1|E05|0|P07|E05|GeminiLiveVoice.kt,Gemini4LiveConfig.kt,GeminiBrainInspector.kt|Bidi WS models/gemini-4-live open with PCM audio, 3s JPEG frames, WebView DOM & A11Y DOM|WS drop, missing RECORD_AUDIO, or invalid geminiKey
-P09|2|API v5.0 Key + Context Armed|S2|E05|0|P08||DirectApiPatchLoop.kt,GeminiApiClient.kt|geminiKey resolved from Firebase, init pack hydrated, REST + Voice v5.0 READY|Key empty or HTTP 404/429 model error. Verify fallback chain
-P10|3|Voice Tool / Intent Router|S1|E05|0|P09||GeminiLiveVoice.kt,PatchOrchestrator.kt|get_live_trades, inspect_screen_dom, ask_gemini_pro, read_repo_code, patch_fftbot_repo route cleanly|Tool schema mismatch or missing exact_values arg
-P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,PatchOrchestrator.kt|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
+P08|2|Gemini 4 Live WS + Vision/DOM|S1|E05|0|P04|E05|GeminiLiveVoice.kt,Gemini4LiveConfig.kt,GeminiBrainInspector.kt|Bidi WS models/gemini-4-live open with exclusive mic, JPEG frames, WebView+A11y DOM|WS drop, mic rms=0 echo-gate stall, or invalid geminiKey
+P09|2|AI Plane Armed (Pane + G4 API)|S2|E05|0|P08||QMiniClaudePane.kt,ClaudeAskBridge.kt,DirectApiPatchLoop.kt|Universal AI pane logged in or Direct Gemini 4 API hydrated and ready|AI pane stalled/logged out or HTTP 404/429 model error
+P10|3|Voice Tool Router (Draft-First)|S1|E05|0|P09||GeminiLiveVoice.kt,MainActivity.kt|set_prompt drafts live; click_payload fires only on command; get_live_trades/inspect_screen_dom route cleanly|Premature firing, missing exact_values, or UI-thread WebView call
+P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,DevHubClient.kt|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
 P12|3|5m Cron pollFftbotLive_|S4|E04|0|P03|E04|pollFftbotLive_,LIVE_STATE|Date cells stay text via setNumberFormat('@')|Sheets Date coercion corrupts parity. Format before write
 P13|3|Daily Rollup 05:35 IST|S4|E04|0|P12||DAILY_HISTORY|Rollup aligned to the UTC_DAY boundary|Trades in wrong day. Use UTC day keys
 P14|3|Gemini Voice / Trade Reply|S2|E05|0|P10,P11||GeminiLiveVoice.kt,DirectApiPatchLoop.kt,GeminiApiClient.kt|Exact live /trade numbers spoken via gemini-4-live or returned via flash-lite/hydrogen|Fabricated numbers or API error. Enforce get_live_trades()
-P15|4|0ms RAM Auto-Slice (24k)|S1|E06|50|P10,P05|P19|LocalRepoCache.kt,DirectApiPatchLoop.kt|localAutoSlice hits target lines from RAM in <50ms (HTTP fallback up to 24k)|Stale RAM or truncation causes extra PULL round or anchor miss
-P16|4|Voice->API Patch Contract|S1|E05|0|P15||DirectApiPatchLoop.kt,GeminiLiveVoice.kt|Self-contained instruction + exact_values + numbered RAM slice + ===SPLIT=== contract|Vague phrase ('as requested') or missing ===SPLIT=== marker
-P17|4|Gemini 4 Hydrogen Patch Gen|S2|E05|0|P16||GeminiApiClient.kt,DirectApiPatchLoop.kt|gemini-4-hydrogen (fallback 3.5/3.1-flash-lite) emits valid ==== FILE: + ===SPLIT=== diff in <=3 rounds|HTTP 429/404, PULL limit hit, or malformed diff block
-P18|4|Tier 2 / Tier 1 Router|S1|E06|0|P17||PatchOrchestrator.kt|public/* autoPush:false; .js autoPush:true|Wrong tier: lost or double deploy
+P15|4|0ms Multi-Repo RAM Slice|S1|E06|50|P10,P05|P19|LocalRepoCache.kt,PatchOrchestrator.kt|localAutoSlice hits target lines for activeRepo in <50ms + on-demand PULL|Stale RAM or truncation causes extra PULL round or anchor miss
+P16|4|Draft-First Payload Capsule|S1|E05|0|P15||MainActivity.kt,GeminiLiveVoice.kt,PatchOrchestrator.kt|Auto-expanding 1-6L capsule holds reviewed prompt + exact_values + ===SPLIT=== contract|Empty fire, unreviewed patch, or missing ===SPLIT=== marker
+P17|4|AI Pane / Direct Patch + Repair|S2|E05|0|P16||ClaudeAskBridge.kt,DirectApiPatchLoop.kt,PatchOrchestrator.kt|Active AI emits valid ==== FILE: + ===SPLIT=== diff; mismatch feeds real lines to triggerSelfRepair|PULL limit hit, pane stall, or repeated CHUNK_NOT_FOUND
+P18|4|FFTBOT vs Universal Repo Router|S1|E06|0|P17||PatchOrchestrator.kt,GitHubRepoEngine.kt|FFTBOT routes to Render hot-apply; all other 888znq/* repos route to atomic Git Data API|Wrong tier or missing GitHub PAT on non-FFTBOT repo
 P19|4|Render /dev/api/apply|S3|E06|40|P18|P20|src/devpatch.js,/dev/api/apply|scan=3 guard=15 graph=0 write=5|No duplicate check or cold graph. Profile stages
-P20|4|RAM Patch + Single-Pane Reload|S1|E06|400|P19|P15,P19|LocalRepoCache.kt,PatchOrchestrator.kt,MainActivity.kt|RAM updated, FFTBOT WebView reloaded, and Gemini 4 Live receives [SYSTEM UPDATE]|2nd consecutive patch fails or voice misses confirmation
-P21|4|Async /dev/api/push|S3|E07|5000|P19,P02|P23|/dev/api/push|Commit lands with matching SHA|Restart race or 409 SHA drift. Refetch and retry
+P20|4|RAM Patch + Dynamic Reload|S1|E06|400|P19|P15,P19|LocalRepoCache.kt,PatchOrchestrator.kt,MainActivity.kt|RAM updated, active repo WebView reloaded, DOM verified, and voice receives [PATCH_VERIFIED_LIVE]|2nd consecutive patch fails or stale browser cache
+P21|4|Atomic GitHub Commit / BG Push|S3|E07|5000|P19,P02|P23|/dev/api/push,GitHubRepoEngine.kt|Transactional multi-file syntax-guarded commit lands on main with matching SHA|409 SHA drift, SYNTAX_GUARD reject, or restart race
 P22|5|Fallback CODE_PATCH|S4|E03|0|P18,P06|E03|CODE_PATCH,PATCH_AUDIT|body.payload unwrapped; open_no_key POST auth|Payload undefined or POST rejected. Unwrap body.payload
-P23|5|Redeploy Poll + ROLLBACK|S3|E08|0|P21,P22|P01,E09|/dev/api/rollback,REPO_MANIFEST|lastRestartEpoch advances; prev_blob_sha valid|Unsafe rollback. Verify prev_blob_sha
-P24|5|PC Toolchain + ADB Grant All|S6|E10|0|||local_deploy.ps1,adb_grant_all.ps1,forced_3step_test.ps1,devhub-deploy.ps1|USB deploy + adb_grant_all.ps1 grants Restricted Settings, 32+ perms, and Accessibility|A11Y null on Android 16 -> run adb_grant_all.ps1`;
-const SN=`S1|Subsystem A|0|250|180|Placeholder. Define this subsystem in WORKSPACES.|
-S2|Subsystem B|560|250|260|Placeholder. Define this subsystem in WORKSPACES.|`,
-SE=`E01|S1|S2|1|0|M180 288H560|370|288|Placeholder contract|Define the contract for this interaction|Not declared|`;
-const WORKSPACES={fft:{name:'FFTBOT + Q v5.0 (G4 Live)',nodes:N,edges:E,quanta:P},extos:{name:'EXTOS / Vani Studio',nodes:SN,edges:SE,quanta:''},drvbot:{name:'DRVBOT Bridge',nodes:SN,edges:SE,quanta:''}};
-const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','0ms RAM slice <50ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200']];
-const WORD={S:'STANDBY',O:'NOMINAL',D:'DRIFT',B:'BROKEN'},TYPE={S:'NODE',E:'EDGE',P:'QUANTUM'},LV={INFO:'A',OK:'O',DRIFT:'D',ERR:'B'},KEY='third_eye_config_v1';
+P23|5|Render / Pages Poll + ROLLBACK|S3|E08|0|P21,P22|P01,E09|/dev/api/rollback,GitHubRepoEngine.kt|Render epoch or GitHub Pages build completes -> reload; prev_blob_sha valid for rollback|Pages workflow failed or unsafe rollback
+P24|5|PC Toolchain + CI Shizuku OTA|S6|E10|0|||local_deploy.ps1,q_grant_all.sh,q_force_test.ps1,QAutoUpdater.kt|Monotonic epoch versionCode; CI release promotes silently via Shizuku; 66 ADB perms + A11y bound|Shizuku offline, A11y unbound, or OTA versionCode regression`;
+const QCN=`S1|Q Obsidian IDE Dock|270|50|200|Always-IDE 2-row dock, 11-repo strip, Draft-First Payload Capsule, Canvas vector icons, reflow pinch zoom.|MainActivity.kt,BottomBarZoomSync.kt,BarSizer.kt
+S2|FastVoice · Vosk · Media3|0|50|200|Offline bare-metal 2-step reflex engine, HotDomReflex, FastMusicEngine, FomoActivity dashboard (Normal Green Orb).|FastVoiceService.kt,FastAccessibilityActuator.kt,FastMusicEngine.kt,FomoActivity.kt
+S3|Shizuku · A11y · PermGate|560|50|240|Unified MyAccessibilityService (Hawkeye + HotDomReflex), Shizuku UID 2000 shell, 66 ADB permissions.|MyAccessibilityService.kt,PermGateActivity.kt,ShizukuShell.kt,q_grant_all.sh
+S4|CI OTA · HotTheme · HotUi|270|440|220|QAutoUpdater silent Shizuku OTA (monotonic epoch), Firebase 1.5s hot theme/UI push, GitHub Actions release.|QAutoUpdater.kt,QHotTheme.kt,QHotUi.kt,build-apk.yml`;
+const QCE=`E01|S1|S2|1|0|M270 88H200|235|88|Universal Mic Arbitration|Normal (Green Orb) arms FastVoice; IDE (Sparkle) stops FastVoice for exclusive G4 Live mic|Mic contention or rms=0 stall|MainActivity.kt,FastVoiceService.kt,GeminiLiveVoice.kt
+E02|S1|S3|1|0|M470 88H560|515|88|Unified A11y & Shizuku Plane|MyAccessibilityService bound & scraping; Shizuku UID 2000 ready|A11y unbound or Shizuku offline -> run adb_grant_all.ps1|MyAccessibilityService.kt,ShizukuShell.kt
+E03|S4|S1|0|1500|M370 440V126|370|280|HotTheme + Silent Shizuku OTA|1.5s Firebase QHotTheme/QHotUi sync; 6s silent APK install via Shizuku|Stale versionCode or Shizuku install blocked|QAutoUpdater.kt,QHotTheme.kt,QHotUi.kt
+E04|S3|S4|0|0|M680 126L490 478|590|310|Privileged OTA Install Path|Shizuku pm install -r promotes CI release preserving logins & permissions|Shizuku permission revoked|QAutoUpdater.kt,ShizukuShell.kt`;
+const QCP=`P01|1|Always-IDE 2-Row Dock|S1|E01|0|||MainActivity.kt|11 repos + Eye + Payload Capsule + Neural AI + Voice Orb rendered cleanly|Dock clipping or missing repo pills
+P02|1|Accessibility Service Bound|S3|E02|0|||MyAccessibilityService.kt,q_grant_all.sh|Bound & serving Hawkeye + HotDomReflex without batch contention|A11y unbound on Android 16 -> run adb_grant_all.ps1
+P03|1|Shizuku UID 2000 Shell|S3|E02|0|||ShizukuShell.kt,q_grant_all.sh|Shizuku binder alive & permission granted|Shizuku stopped after reboot -> start via ADB
+P04|2|Universal Mic Arbitration|S1|E01|0|P01||MainActivity.kt,FastVoiceService.kt,GeminiLiveVoice.kt|Exactly one voice engine owns RECORD_AUDIO at any time|Both FastVoice and G4 Live holding mic
+P05|2|Offline FastVoice + Music|S2|E01|0|P04||FastVoiceService.kt,FastMusicEngine.kt,HotDomReflex.kt|Zero-dead-zone 2-step reflex armed in Normal mode|FGS blocked or AudioRecord busy
+P06|3|QHotTheme & QHotUi 1.5s Sync|S4|E03|1500|||QHotTheme.kt,QHotUi.kt,hot-ping.yml|Live Firebase theme & UI rules applied without APK rebuild|Firebase fetch error or stale rev
+P07|4|QAutoUpdater Silent OTA|S4|E03|0|P03||QAutoUpdater.kt,build-apk.yml|Installed monotonic versionCode matches latest CI release|Older local build stuck or Shizuku install failed
+P08|5|Force-Test & ADB 66-Perm Audit|S3|E04|0|P02,P03||q_force_test.ps1,adb_grant_all.ps1|F1-F8 pass with zero FATAL EXCEPTION|Missing permission or regression`;
+const WORKSPACES={fft:{name:'Q v6.0 IDE · Multi-Repo & FFTBOT',nodes:N,edges:E,quanta:P},q_core:{name:'Q Bare-Metal Core · FastVoice · OTA',nodes:QCN,edges:QCE,quanta:QCP}};
+const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','0ms RAM slice <50ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200'],['ota','Q Device & CI OTA Parity','Live Q phone heartbeat (verName/verCode, Shizuku, A11y, Mic, Repo) vs latest CI release']];const WORD={S:'STANDBY',O:'NOMINAL',D:'DRIFT',B:'BROKEN'},TYPE={S:'NODE',E:'EDGE',P:'QUANTUM'},LV={INFO:'A',OK:'O',DRIFT:'D',ERR:'B'},KEY='third_eye_config_v1';
 const F='firebaseDbUrl,firebaseAuth,renderUrl,devHubUrl,githubOwner,githubRepo,clientRepo,githubPat,pollIntervalSec'.split(',');
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -376,7 +390,7 @@ const a=document.activeElement,held=a?.classList.contains('qr')&&a.dataset.id;
 put($('tree'),tree());held&&$('tree').querySelector(`[data-id="${held}"]`)?.focus({preventScroll:true});
 const g=view==='g';$('g').style.display=g?'':'none';$('V').hidden=g;$('zm').hidden=!g;
 g?put($('gg'),graph()):put($('V'),view==='m'?matrix():probeCards());
-put($('ins'),inspect());$('pk').disabled=!(sel&&ent(sel));$('cnt').textContent=w.logs.length;
+put($('ins'),inspect());const _pkDis=!(sel&&ent(sel));$('pk').disabled=_pkDis;if($('pkq')){$('pkq').disabled=_pkDis;$('pkq').hidden=!(window.QNativeDock&&typeof window.QNativeDock.injectRepairPacket==='function');}$('cnt').textContent=w.logs.length;
 if(filt==='SEL'&&shown!==sel){shown=sel;logFull()}}
 
 const svgEl=n=>document.createElementNS($('g').namespaceURI,n);
@@ -435,7 +449,7 @@ const okQ=(q,i)=>Object.assign(q,{status:'O',lastMs:q.budgetMs?Math.round(q.budg
 const okE=e=>Object.assign(e,{status:'O',latencyMs:NOM[e.id],badgeText:e.id==='E04'?'Δ$0.00':'',diff:null,lastError:null,updated:ist()});
 function allOk(W){W.edges.forEach(okE);W.nodes.forEach(n=>Object.assign(n,{status:'O',version:'sim-a1b2c3',lastSeenIst:ist()}));
 const t={balance:1042.5,trades:18,netPnl:12.4,mgStep:1};
-[['pointer','Q URL matches live deployment','@41','@41','none'],['commit','HEAD, boot and manifest match','a1b2c3d','a1b2c3d','none'],['telemetry','Trade data matches HotCache',t,t,'Δ$0.00'],['latency','All budgets met','within budget','slice 12, apply 24, hot-apply 240, push 3000 ms','0 over'],['liveness','Sync fresh, ping 200','age <10m, 200','age 3m, 200','none']]
+[['pointer','Q URL matches live deployment','@41','@41','none'],['commit','HEAD, boot and manifest match','a1b2c3d','a1b2c3d','none'],['telemetry','Trade data matches HotCache',t,t,'Δ$0.00'],['latency','All budgets met','within budget','slice 12, apply 24, hot-apply 240, push 3000 ms','0 over'],['liveness','Sync fresh, ping 200','age <10m, 200','age 3m, 200','none'],['ota','Q device matches CI release','v1.0.57 · shizuku+a11y','v1.0.57 · shizuku+a11y','none']]
 .forEach(([k,summary,expected,actual,delta])=>setProbe(k,{status:'O',summary,expected,actual,delta}))}
 function reset(m='STANDBY'){timers.forEach(clearTimeout);timers=[];w=db.fft=fresh('fft');$('ws').value='fft';mode=m;sel=null;setPause(false);paint()}
 const baseline=()=>{reset('SIMULATION');w.quanta.forEach(okQ);allOk(w)};
@@ -463,7 +477,7 @@ if(vb.w<FIT.w){const e=id[0]==='E'?x:id[0]==='P'?byId(w.edges,x.edge):null;vb.x=
 const input=f=>$('cfg').querySelector(`[name=${f}]`);
 const ACT={left:()=>document.body.classList.toggle('nol'),fault:()=>{const b=bad();b&&pick(b.id)},
 zin:()=>zoom(.8),zout:()=>zoom(1.25),fit:()=>{vb={...FIT};setVB()},lab:()=>$('g').classList.toggle('nolab'),
-probes:trigger,snap:t=>copy(snapshot(),t),packet:t=>copy(packet(null,sel),t),
+probes:trigger,snap:t=>copy(snapshot(),t),packet:t=>copy(packet(null,sel),t),sendq:t=>{const txt=packet(null,sel);if(!txt)return;if(window.QNativeDock&&typeof window.QNativeDock.injectRepairPacket==='function'){window.QNativeDock.injectRepairPacket(txt);const lb=t.textContent;t.textContent='SENT TO Q \u2713';setTimeout(()=>t.textContent=lb,1200)}else copy(txt,t)},
 pause:()=>setPause(!paused),clr:()=>{w.logs.length=0;frozen=[];logFull()},
 cfg:()=>{const c=cfg();F.forEach(f=>input(f).value=c[f]||'');$('cfg').showModal()},
 close:()=>$('cfg').close(),
@@ -723,10 +737,13 @@ logFull();render();
     TE.ingestEvent({ level: 'INFO', msg: 'Running 5 active Ackoff edge probes...' });
 
     try {
+      const fbUrl = normUrl(c.firebaseDbUrl || DEFAULT_FB_URL);
+      const fbAuthQ = c.firebaseAuth ? '?auth=' + encodeURIComponent(c.firebaseAuth) : '';
       const [
         rPing, rStatus, rTrade, rDevState,
         hHealth, hHot, hMap, hSlice,
-        gBotCommit, gClientCommit, gClientKt, gApiMeta
+        gBotCommit, gClientCommit, gClientKt, gApiMeta,
+        qDevice, qRelease
       ] = await Promise.all([
         renderUrl ? timedFetch(renderUrl + '/ping') : null,
         renderUrl ? timedFetch(renderUrl + '/status') : null,
@@ -741,7 +758,9 @@ logFull();render();
         owner && repo ? timedFetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers: ghHeaders(c) }) : null,
         owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/commits/main`, { headers: ghHeaders(c) }) : null,
         fetchClientKt(c),
-        runtimeGeminiKey ? timedFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen?key=' + encodeURIComponent(runtimeGeminiKey)) : null
+        runtimeGeminiKey ? timedFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen?key=' + encodeURIComponent(runtimeGeminiKey)) : null,
+        fbUrl ? timedFetch(`${fbUrl}/third_eye_audit/q_device.json${fbAuthQ}`) : null,
+        owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/releases/latest`, { headers: ghHeaders(c) }) : null
       ]);
 
             // 0. DIRECT GEMINI 4 API PLANE (S2 / E05 — zero-token model metadata probe)
@@ -971,10 +990,88 @@ logFull();render();
         actual: { pingHttp: rPing?.status ?? 0, wsConnected: wsUp, syncAgeMin: syncAgeMin != null ? syncAgeMin + 'm' : 'unknown', err: rPing?.error },
         delta: liveSt === 'O' ? 'none' : (!pingOk ? 'ping failed' : wsUp === false ? 'Deriv WS down' : '5m cron stale')
       });
+      // 6. Q v6.0 DEVICE HEARTBEAT & CI SHIZUKU OTA PARITY (fft + q_core workspaces)
+      const qDev = (qDevice && qDevice.ok && qDevice.json && typeof qDevice.json === 'object') ? qDevice.json : null;
+      const qRel = (qRelease && qRelease.ok && qRelease.json && qRelease.json.tag_name) ? qRelease.json : null;
+      const relTag = qRel ? String(qRel.tag_name).trim() : '';
+      const relClean = relTag.replace(/^v/i, '');
+      const devVerName = qDev ? String(qDev.verName || '').trim() : '';
+      const devVerCode = qDev && qDev.verCode != null ? Number(qDev.verCode) : 0;
+      const devRepo = qDev ? String(qDev.activeRepo || 'FFTBOT') : '';
+      const devMic = qDev ? String(qDev.micMode || 'norm') : '';
+      const devShiz = !!(qDev && qDev.shizuku);
+      const devA11y = !!(qDev && qDev.a11y);
+      const devFv = !!(qDev && qDev.fastVoice);
+      const devAgeMin = (qDev && qDev.ts) ? Math.round(((Date.now() - Number(qDev.ts)) / 60000) * 10) / 10 : null;
+      const verMatch = !!(devVerName && relClean && (devVerName === relClean || devVerName.startsWith(relClean)));
+      const otaSt = !qDev ? 'S' : (!devA11y ? 'B' : (devShiz && (!relClean || verMatch) ? 'O' : 'D'));
+
+      if (qDev) {
+        const s1PtrBad = !!(gClientKt?.ok && !(urlMatch && renderPtrOk));
+        TE.updateNode('S1', {
+          status: s1PtrBad ? 'B' : (devA11y ? 'O' : 'B'),
+          version: (devVerName ? 'v' + devVerName : (qSha ? 'main@' + qSha : 'Q v6.0')) + (devRepo ? ' · ' + devRepo : ''),
+          lastSeenIst: qDev.updatedIst || '',
+          meta: {
+            verName: devVerName, verCode: devVerCode, activeRepo: devRepo,
+            micMode: devMic, fastVoice: devFv, aiPaneVisible: !!qDev.aiPaneVisible,
+            repoCount: qDev.repoCount, shizuku: devShiz, a11y: devA11y,
+            themeBg: qDev.themeBg, uiRules: qDev.uiRules, heartbeatAgeMin: devAgeMin,
+            devHubUrl: qDevHubUrl, renderUrl: qRenderUrl
+          }
+        });
+      }
+      TE.updateNode('S6', {
+        status: otaSt === 'S' ? (qRel ? 'O' : 'S') : otaSt,
+        version: relTag || (qSha ? 'Q@' + qSha : 'CI OTA'),
+        meta: { latestRelease: relTag || null, publishedAt: qRel?.published_at || null, qHead: qSha, installed: devVerName || null }
+      });
+      TE.updateEdge('E10', {
+        status: otaSt,
+        badgeText: qDev ? ((devVerName ? 'v' + devVerName : 'LIVE') + (devShiz ? ' · SHIZ' : ' · NO-SHIZ')) : (relTag || 'AWAIT Q'),
+        diff: otaSt === 'O' || otaSt === 'S' ? null : {
+          expected: { release: relTag || 'latest', shizuku: true, a11y: true },
+          actual: { installed: devVerName || 'none', verCode: devVerCode, shizuku: devShiz, a11y: devA11y }
+        }
+      });
+      TE.updateQuantum('P04', { status: !qDev ? 'S' : (devA11y ? 'O' : 'B'), lastPayload: qDev || null });
+      TE.updateQuantum('P24', { status: otaSt, lastPayload: { installed: devVerName, verCode: devVerCode, release: relTag, shizuku: devShiz } });
+      TE.setProbeResult('ota', {
+        status: otaSt,
+        summary: qDev
+          ? `Q v${devVerName} (#${devVerCode}) | repo=${devRepo} | mic=${devMic} | shizuku=${devShiz} | a11y=${devA11y} | CI=${relTag || '--'}`
+          : `Awaiting first Q v6.0 heartbeat on /third_eye_audit/q_device.json (CI latest: ${relTag || '--'})`,
+        expected: { release: relTag || 'latest', shizuku: true, a11y: true },
+        actual: qDev ? { verName: devVerName, verCode: devVerCode, activeRepo: devRepo, micMode: devMic, shizuku: devShiz, a11y: devA11y, ageMin: devAgeMin } : 'no heartbeat yet',
+        delta: !qDev ? 'deploy Q v6.0 to start heartbeat' : (otaSt === 'O' ? 'aligned' : (!devA11y ? 'A11y unbound' : (!devShiz ? 'Shizuku offline' : `${devVerName} vs ${relTag}`)))
+      });
+
+      // Mirror live device state into q_core workspace
+      if (qDev) {
+        const micClean = (devMic === 'ide') ? !devFv : devFv;
+        TE.updateNode('S1', { workspace: 'q_core', status: 'O', version: 'v' + devVerName + ' · ' + devRepo, lastSeenIst: qDev.updatedIst || '', meta: qDev });
+        TE.updateNode('S2', { workspace: 'q_core', status: devMic === 'ide' ? 'O' : (devFv ? 'O' : 'D'), version: devFv ? 'FastVoice ON' : (devMic === 'ide' ? 'IDE Mic' : 'PAUSED') });
+        TE.updateNode('S3', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : (devA11y ? 'D' : 'B'), version: (devA11y ? 'A11y✓ ' : 'A11y✕ ') + (devShiz ? 'Shiz✓' : 'Shiz✕') });
+        TE.updateNode('S4', { workspace: 'q_core', status: otaSt, version: relTag || ('v' + devVerName) });
+        TE.updateEdge('E01', { workspace: 'q_core', status: micClean ? 'O' : 'D', badgeText: devMic.toUpperCase() + (devFv ? ' · FV' : ' · G4') });
+        TE.updateEdge('E02', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : (devA11y ? 'D' : 'B'), badgeText: devA11y ? (devShiz ? 'A11Y+SHIZ' : 'NO SHIZ') : 'NO A11Y' });
+        TE.updateEdge('E03', { workspace: 'q_core', status: otaSt, badgeText: devVerName ? 'v' + devVerName : '--' });
+        TE.updateEdge('E04', { workspace: 'q_core', status: devShiz ? 'O' : 'D', badgeText: devShiz ? 'UID 2000' : 'OFFLINE' });
+        TE.updateQuantum('P01', { workspace: 'q_core', status: 'O', lastPayload: { activeRepo: devRepo, repoCount: qDev.repoCount } });
+        TE.updateQuantum('P02', { workspace: 'q_core', status: devA11y ? 'O' : 'B' });
+        TE.updateQuantum('P03', { workspace: 'q_core', status: devShiz ? 'O' : 'D' });
+        TE.updateQuantum('P04', { workspace: 'q_core', status: micClean ? 'O' : 'D', lastPayload: { micMode: devMic, fastVoice: devFv } });
+        TE.updateQuantum('P05', { workspace: 'q_core', status: devMic === 'ide' ? 'O' : (devFv ? 'O' : 'D') });
+        TE.updateQuantum('P06', { workspace: 'q_core', status: 'O', lastPayload: { themeBg: qDev.themeBg, uiRules: qDev.uiRules } });
+        TE.updateQuantum('P07', { workspace: 'q_core', status: otaSt, lastPayload: { installed: devVerName, release: relTag } });
+        TE.updateQuantum('P08', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : 'D' });
+        TE.setProbeResult('ota', { workspace: 'q_core', status: otaSt, summary: `Q v${devVerName} | shizuku=${devShiz} | a11y=${devA11y} | mic=${devMic}`, expected: { release: relTag || 'latest', shizuku: true, a11y: true }, actual: qDev, delta: otaSt === 'O' ? 'aligned' : 'check device' });
+      }
+
       TE.ingestEvent({
         level: liveSt === 'O' ? 'OK' : liveSt === 'D' ? 'DRIFT' : 'ERR',
         loop: 'L1', quantumId: 'P01', nodeId: 'S3', ms: rPing?.ms,
-        msg: `Probe sweep finished | /ping=${rPing?.status ?? 0} (${rPing?.ms ?? 0}ms) | syncAge=${syncAgeMin ?? '?'}m`
+        msg: `Probe sweep finished | /ping=${rPing?.status ?? 0} (${rPing?.ms ?? 0}ms) | syncAge=${syncAgeMin ?? '?'}m | Q=${devVerName || '--'}`
       });
     } finally {
       running = false;
