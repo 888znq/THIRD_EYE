@@ -40,6 +40,13 @@ svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none;cursor:gra
 text{font:13px var(--mono);fill:var(--tx);pointer-events:none}
 .n,.e{cursor:pointer}
 .n rect{fill:var(--sf);stroke:var(--la);vector-effect:non-scaling-stroke}
+#g .n:nth-child(1 of .n) rect{fill:rgb(255, 99, 71)}
+#g .n:nth-child(2 of .n) rect{fill:rgb(70, 130, 180)}
+#g .n:nth-child(3 of .n) rect{fill:rgb(50, 205, 50)}
+#g .n:nth-child(4 of .n) rect{fill:rgb(255, 215, 0)}
+#g .n:nth-child(5 of .n) rect{fill:rgb(138, 43, 226)}
+#g .n:nth-child(6 of .n) rect{fill:rgb(0, 206, 209)}
+#g .n text{text-shadow:0 1px 2px rgba(0,0,0,.75)}
 .n.B rect,.n.D rect{stroke:currentColor}.n path{fill:currentColor}
 .e path{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
 .e .hit{stroke:transparent;stroke-width:14}
@@ -220,12 +227,29 @@ if(/mic|fastvoice|rms=0/i.test(m)) return 'Verify Universal Mic Arbitration: Nor
     if(!badEdge){
       for(i=0; i<(ws.nodes||[]).length; i++){ if(ws.nodes[i].status === 'B'){ badNode = ws.nodes[i]; break; } }
     }
-    if(badEdge){
+        if(badEdge){
       window.__teShowErr({ fromSync: true, level: 'ERR', edgeId: badEdge.id, msg: (badEdge.label || badEdge.id) + (badEdge.badgeText ? ' (' + badEdge.badgeText + ')' : ''), payload: badEdge.diff || badEdge.lastError });
     } else if(badNode){
       window.__teShowErr({ fromSync: true, level: 'ERR', nodeId: badNode.id, msg: badNode.id + ' ' + (badNode.name || '') + ' reported FAULT', payload: badNode.meta });
     }
   };
+
+  var teNodeColors = ['rgb(255, 99, 71)', 'rgb(70, 130, 180)', 'rgb(50, 205, 50)', 'rgb(255, 215, 0)', 'rgb(138, 43, 226)', 'rgb(0, 206, 209)', 'rgb(255, 105, 180)', 'rgb(255, 140, 0)'];
+  function applyTeNodeColors(){
+    var nodes = document.querySelectorAll('#g .n');
+    for(var i = 0; i < nodes.length; i++){
+      var color = teNodeColors[i] || ('hsl(' + ((i * 137.508) % 360).toFixed(0) + ', 70%, 50%)');
+      var rects = nodes[i].querySelectorAll('rect');
+      for(var j = 0; j < rects.length; j++){
+        rects[j].style.fill = color;
+      }
+    }
+  }
+  var ggEl = document.getElementById('gg');
+  if(ggEl && typeof MutationObserver !== 'undefined'){
+    new MutationObserver(applyTeNodeColors).observe(ggEl, { childList: true, subtree: false });
+  }
+  applyTeNodeColors();
 })();
 </script>
 <div id="zm"><button data-act="zin">+</button><button data-act="zout">−</button><button data-act="fit">FIT</button><button data-act="lab">LABELS</button></div>
