@@ -2,1348 +2,1050 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THIRD EYE // ACKOFF AUDIT</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>THIRD EYE // ALL-SEEING WORKSPACE BLUEPRINT</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:dark;--bg:#000000;--sf:#000432;--el:#232326;--ln:rgba(168,85,247,.26);--la:rgba(0,245,212,.45);--tx:#eef6ff;--mu:#8b9bb8;--S:#64748b;--O:#00FF85;--D:#F59E0B;--B:#FF3D5A;--A:#00F5D4;--P:#A855F7;--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace}
-*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--la) transparent}
-html,body{height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font:12px/1.4 system-ui,"Segoe UI",sans-serif}
+:root{
+  color-scheme:dark;
+  --void:#000000;--cosmic:#000432;--panel:#05081f;--ctrl:#232326;--ctrl2:#18181b;
+  --bd:rgba(255,255,255,.22);--bd-hi:#ffffff;--tx:#ffffff;--mu:#94a3b8;
+  --ok:#00FF85;--ast:#00F5D4;--ai:#A855F7;--warn:#F59E0B;--err:#FF3D5A;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#334155 transparent}
+html,body{height:100vh;height:100dvh;overflow:hidden;background:var(--void);color:var(--tx);font:12px/1.4 system-ui,"Segoe UI",sans-serif}
 body{display:flex;flex-direction:column}
 [hidden]{display:none!important}
-button,input,select{font:inherit;color:inherit;background:var(--el);border:1px solid var(--ln);border-radius:2px;padding:3px 7px}
-button{cursor:pointer}button:hover{border-color:var(--la)}button.on{border-color:var(--A);color:var(--A)}
-:focus-visible{outline:2px solid var(--A);outline-offset:-2px}
-header{height:42px;flex:none;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--sf);border-bottom:1px solid var(--ln);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-header,header button,header select{font-size:11px}
-.sp{flex:1}.m{font-family:var(--mono)}.mu{color:var(--mu)}
-.S{color:var(--S)}.O{color:var(--O)}.D{color:var(--D)}.B{color:var(--B)}.A{color:var(--A)}
-.pill{font:700 11px var(--mono);border:1px solid currentColor;border-radius:2px;background:none;padding:2px 6px}
-header #sys{font-size:13px}#sys.B{background:var(--B);color:var(--bg)}#sys.D{background:var(--D);color:var(--bg)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:285px minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}
-.nol main{grid-template-columns:minmax(0,1fr) 380px}.nol #L{display:none}
+button,input,select{font:inherit;color:var(--tx);background:var(--ctrl);border:1px solid var(--bd);border-radius:2px;padding:3px 8px}
+button{cursor:pointer}
+button:hover{border-color:var(--ast);color:var(--ast)}
+button.on{border-color:var(--ok);color:var(--ok);background:#001a10}
+button.warn{border-color:var(--warn);color:var(--warn)}
+header{
+  height:44px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;
+  background:var(--cosmic);border-bottom:1px solid var(--bd-hi);white-space:nowrap;overflow-x:auto;scrollbar-width:none;
+}
+.brand{font:800 12px var(--mono);letter-spacing:.12em;color:var(--ast);display:flex;align-items:center;gap:6px}
+.eye-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.eye-dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.eye-dot.err{background:var(--err);box-shadow:0 0 10px var(--err)}
+.pill{font:700 10px var(--mono);padding:2px 7px;border:1px solid currentColor;border-radius:2px;letter-spacing:.04em}
+.c-ok{color:var(--ok)}.c-ast{color:var(--ast)}.c-ai{color:var(--ai)}.c-warn{color:var(--warn)}.c-err{color:var(--err)}.c-mu{color:var(--mu)}
+.sp{flex:1}.m{font-family:var(--mono)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:265px minmax(0,1fr) 365px;grid-template-rows:minmax(0,1fr)}
 #L,#C,#R{display:flex;flex-direction:column;min-width:0;min-height:0}
-#L,#R{background:var(--sf)}#L{border-right:1px solid var(--ln)}#R{border-left:1px solid var(--ln)}
+#L,#R{background:var(--cosmic)}
+#L{border-right:1px solid var(--bd-hi)}
+#R{border-left:1px solid var(--bd-hi)}
+#C{position:relative;background:var(--void);overflow:hidden}
+.pane-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--bd);background:var(--panel);flex:none}
+.pane-bar input{flex:1;min-width:0;font:11px var(--mono);background:var(--ctrl2)}
 .sc{flex:1;min-height:0;overflow:auto}
-#q{margin:6px}.pad{padding:12px;color:var(--mu)}
-.lh{display:flex;align-items:center;gap:6px;width:100%;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:5px 8px;font-weight:700}
-.dot{width:8px;height:8px;background:currentColor;flex:none}
-.qr{display:grid;grid-template-columns:28px 8px minmax(0,1fr) auto;gap:0 6px;align-items:center;padding:3px 8px;cursor:pointer;border-left:3px solid transparent}
-.qr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xD{background:#f59e0b1c}.xB{background:#ef444430}.qr:hover{background:var(--el)}.qr.sel{border-left-color:var(--A);background:var(--el)}
-.bar{grid-column:3/5;height:2px;background:var(--ln)}.bar i{display:block;height:100%;background:currentColor}
-#C{position:relative}
-#tabs{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);display:flex;overflow:auto;z-index:1;white-space:nowrap}
-svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none;cursor:grab}
-#zm{position:absolute;left:6px;bottom:6px;display:flex;gap:2px}
-#V{flex:1;min-height:0;overflow:auto;margin-top:36px;padding:8px}
-text{font:13px var(--mono);fill:var(--tx);pointer-events:none}
-.n,.e{cursor:pointer}
+.grp-hdr{
+  display:flex;align-items:center;justify-content:space-between;padding:5px 8px;
+  font:700 10px var(--mono);letter-spacing:.08em;color:var(--mu);background:#00021c;border-bottom:1px solid var(--bd);
+}
+.app-row{
+  display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;
+  padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07);border-left:3px solid transparent;cursor:pointer;
+}
+.app-row:hover{background:rgba(0,245,212,.08)}
+.app-row.sel{background:rgba(0,255,133,.12);border-left-color:var(--ok)}
+.led{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.app-name{font:700 11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-sub{font:10px var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tag{font:700 9px var(--mono);padding:1px 4px;border:1px solid currentColor;border-radius:2px}
+#teGalaxyBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#topDock{
+  position:absolute;top:8px;left:8px;right:8px;z-index:4;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;pointer-events:none;
+}
+#topDock>*{pointer-events:auto}
+#tabs,#edgeFilter{display:flex;gap:3px;background:rgba(0,4,50,.88);padding:3px;border:1px solid var(--bd)}
+#tabs button,#edgeFilter button{font:700 10px var(--mono);padding:3px 7px}
+#g{position:relative;z-index:1;flex:1;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+#g:active{cursor:grabbing}
+#V{position:relative;z-index:2;flex:1;min-height:0;overflow:auto;padding:52px 12px 16px;background:rgba(0,0,0,.92)}
+#zm{position:absolute;left:8px;bottom:8px;z-index:4;display:flex;gap:3px;background:rgba(0,4,50,.88);padding:3px;border:1px solid var(--bd)}
+#zm button{font:700 11px var(--mono);padding:2px 7px}
+#teVNextHud{
+  position:absolute;right:8px;bottom:8px;z-index:4;width:min(430px,calc(100% - 140px));
+  background:rgba(0,4,50,.92);border:1px solid var(--bd-hi);padding:6px 8px;
+}
+.vn-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;font:700 10px var(--mono)}
+.vn-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.vn-st{
+  text-align:center;padding:3px 2px;font:700 9px var(--mono);border:1px solid var(--bd);
+  background:var(--ctrl2);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vn-st.active{border-color:currentColor;color:var(--ast);background:rgba(0,245,212,.14);box-shadow:0 0 8px rgba(0,245,212,.35)}
+.vn-st.ok{border-color:var(--ok);color:var(--ok);background:rgba(0,255,133,.14)}
+.vn-st.warn{border-color:var(--warn);color:var(--warn);background:rgba(245,158,11,.15)}
+.vn-st.err{border-color:var(--err);color:var(--err);background:rgba(255,61,90,.18)}
+.vn-st.ai{border-color:var(--ai);color:var(--ai);background:rgba(168,85,247,.16)}
+.vn-detail{margin-top:4px;font:10px var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg text{font-family:var(--mono);pointer-events:none;user-select:none}
+.orbit-ring{fill:none;stroke:rgba(255,255,255,.10);stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
+.edge-path{fill:none;stroke-width:1.4;opacity:.42;vector-effect:non-scaling-stroke}
+.edge-path.rtdb{stroke:var(--ast)}.edge-path.http{stroke:var(--ai)}.edge-path.ref{stroke:#60a5fa}.edge-path.patch{stroke:var(--ok);stroke-dasharray:4 4;opacity:.26}
+.edge-path.hl{opacity:1;stroke-width:2.6}
+.edge-path.dim{opacity:.06}
+.node-g{cursor:pointer}
+.node-g.dim{opacity:.16}
+.node-core{stroke-width:1.6;vector-effect:non-scaling-stroke}
+.node-g.sel .node-core{stroke:#ffffff;stroke-width:2.8}
+.node-halo{fill:none;stroke-width:1;opacity:.45;vector-effect:non-scaling-stroke}
 @keyframes teFloat{0%,100%{transform:translateY(0px)}50%{transform:translateY(-4px)}}
-@keyframes teFlow{to{stroke-dashoffset:-36}}
-#g .n{will-change:transform}
-#g .n.te-f0{animation:teFloat 6.2s ease-in-out infinite}
-#g .n.te-f1{animation:teFloat 6.8s ease-in-out -1.1s infinite}
-#g .n.te-f2{animation:teFloat 7.4s ease-in-out -2.2s infinite}
-#g .n.te-f3{animation:teFloat 6.5s ease-in-out -3.3s infinite}
-#g .n.te-f4{animation:teFloat 7.1s ease-in-out -4.4s infinite}
-#g .n.te-f5{animation:teFloat 6.9s ease-in-out -5.1s infinite}
-@media(prefers-reduced-motion:reduce){#g .n,#g .e .aura{animation:none!important}}
-.n rect.core{fill:url(#teCoreGrad);stroke:rgba(0,245,212,.38);stroke-width:1.2;rx:10;ry:10;vector-effect:non-scaling-stroke}
-.n.O rect.core{stroke:rgba(0,255,133,.72);filter:url(#teGlowO)}
-.n.A rect.core{stroke:rgba(0,245,212,.75);filter:url(#teGlowA)}
-.n.D rect.core{stroke:rgba(245,158,11,.85);filter:url(#teGlowD)}
-.n.B rect.core{stroke:rgba(255,61,90,.95);filter:url(#teGlowB)}
-.n .aura-halo{opacity:.28;pointer-events:none}
-.n.O .aura-halo,.n.D .aura-halo,.n.B .aura-halo{opacity:.48}
-#g .n text{text-shadow:0 0 8px rgba(0,0,0,.95)}
-.n path{fill:currentColor}
-.e path{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
-.e .aura{stroke-width:5;opacity:.22;stroke-dasharray:10 8;animation:teFlow 1.8s linear infinite;pointer-events:none}
-.e .hit{stroke:transparent;stroke-width:14}
-.e rect{fill:rgba(0,4,50,.92);stroke:currentColor;rx:5;ry:5}
-.e text{fill:currentColor;font-weight:700;text-anchor:middle}
-.e.B path:not(.hit){stroke-width:3.2;stroke-dasharray:8 4}
-.e.hl path:not(.hit){stroke-width:4.5}.n.hl rect.core{stroke:var(--A);stroke-width:2.6;filter:url(#teGlowA)}
-.dim{opacity:.15}.nolab .e rect,.nolab .e text{display:none}
-table{border-collapse:collapse}th,td{border:1px solid var(--ln);padding:4px 6px;text-align:left;vertical-align:top}
-.mx th{font:11px var(--mono);background:var(--sf);cursor:pointer}.mx td{text-align:center;color:var(--la)}
-.mx td.hit{font-size:16px;cursor:pointer;color:var(--tx)}.mx td.hit.O{color:var(--O)}.mx td.hit.D{color:var(--D)}.mx td.hit.B{color:var(--B)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
-.card{border:1px solid var(--ln);border-top:3px solid currentColor;background:var(--sf);padding:8px}
-.card>:not(.pill){color:var(--tx)}.card .mu{color:var(--mu)}.card table{width:100%;margin:6px 0}
-pre{font:11px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-#ins{flex:55 1 0}#ins>div{padding:6px 10px;border-bottom:1px solid var(--ln)}
-h2{font-size:14px;margin:4px 0}h3{font-size:11px;color:var(--mu);margin-bottom:3px}
-.chip{font-family:var(--mono);margin:0 4px 4px 0;border-color:currentColor}
-.file{display:inline-block;font:11px var(--mono);border:1px solid var(--la);padding:1px 5px;margin:0 4px 4px 0}
-#pk{margin:6px;padding:7px;background:var(--A);border-color:var(--A);color:var(--bg);font-weight:800}
-#pk:disabled{background:var(--el);border-color:var(--ln);color:var(--mu);cursor:default}
-#rec{flex:45 1 0;min-height:0;display:flex;flex-direction:column;border-top:2px solid var(--la)}
-.rh{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:5px 6px;border-bottom:1px solid var(--ln)}
-.rh input{flex:1;min-width:70px}
-.lg{border-left:3px solid currentColor;border-bottom:1px solid var(--ln);padding:2px 6px;font:11px/1.5 var(--mono)}
-.lg summary{cursor:pointer;list-style:none}.lg summary::-webkit-details-marker{display:none}.lg span,.lg pre{color:var(--tx)}
-dialog{margin:auto;width:min(520px,94vw);max-height:94vh;overflow:auto;padding:14px;background:var(--sf);color:var(--tx);border:1px solid var(--la)}
-dialog::backdrop{background:#000b}
-dialog label{display:grid;grid-template-columns:130px 1fr;gap:6px;align-items:center;margin:5px 0;font-family:var(--mono)}
-dialog p{margin:8px 0}
-@media(max-width:1599px){.x{display:none}}
-@media(max-width:1199px){main{grid-template-columns:230px minmax(0,1fr) 300px}}
-@media(max-width:820px){main,.nol main{display:block;overflow:auto}#L,#C,#R{height:75vh}}
+.node-float{animation:teFloat 5.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.node-float{animation:none}}
+#ins{flex:58 1 0;border-bottom:1px solid var(--bd-hi)}
+.ins-sec{padding:8px 10px;border-bottom:1px solid var(--bd)}
+.ins-h{font:700 10px var(--mono);color:var(--ast);letter-spacing:.08em;margin-bottom:5px;text-transform:uppercase}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:3px 8px;font:11px var(--mono)}
+.kv b{color:var(--mu);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:10px var(--mono);padding:2px 6px;background:var(--ctrl);border:1px solid var(--bd);cursor:pointer}
+.chip:hover{border-color:var(--ast);color:var(--ast)}
+.sym-list{display:flex;flex-direction:column;gap:2px;font:10px var(--mono);color:#cbd5e1;max-height:140px;overflow:auto}
+#pkbar{display:flex;gap:6px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--bd);flex:none}
+#pkbar button{flex:1;font:700 10px var(--mono)}
+#log{flex:42 1 0;font:10.5px/1.45 var(--mono);padding:6px 8px;background:#000218}
+.ev{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;gap:6px}
+.ev-t{color:var(--mu);flex:none}.ev-tag{font-weight:700;flex:none}
+table.wt{width:100%;border-collapse:collapse;font:11px var(--mono)}
+table.wt th,table.wt td{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:middle}
+table.wt th{background:var(--cosmic);color:var(--ast);position:sticky;top:0}
+table.wt tr:hover td{background:rgba(0,245,212,.06)}
+table.wt a{color:var(--ast);text-decoration:none}
+table.wt a:hover{text-decoration:underline}
+dialog#cfg{
+  margin:auto;background:var(--cosmic);color:var(--tx);border:1px solid var(--bd-hi);
+  padding:14px;width:min(420px,92vw);font:12px var(--mono);
+}
+dialog#cfg::backdrop{background:rgba(0,0,0,.78)}
+dialog#cfg label{display:block;margin-top:8px;font-size:10px;color:var(--mu)}
+dialog#cfg input{width:100%;margin-top:3px}
+.mob-btn{display:none}
+@media (max-width:920px){
+  .mob-btn{display:inline-block}
+  main{grid-template-columns:minmax(0,1fr)}
+  #L,#R{position:fixed;top:44px;bottom:0;width:min(320px,88vw);z-index:20;display:none}
+  #L{left:0}#R{right:0}
+  body.show-l #L{display:flex}
+  body.show-r #R{display:flex}
+  #teVNextHud{width:calc(100% - 16px);left:8px;right:8px;bottom:44px}
+}
 </style>
 </head>
 <body>
 <header>
-<button data-act="left" aria-label="Toggle quantum tree">☰</button>
-<b>THIRD EYE<span class="x"> // ACKOFF AUDIT</span></b>
-<select id="ws" aria-label="Workspace"></select>
-<button id="sys" class="pill S" data-act="fault" title="Jump to first fault (F)">STANDBY</button>
-<span id="ec"></span><span id="pa"></span><span id="bu"></span>
-<span class="sp"></span><span id="loops"></span><span class="sp"></span>
-<span id="md" hidden></span>
-<select id="sim" aria-label="Simulate">
-<option value="">SIMULATE</option><option value="vnext">vNext Patch Loop Demo</option><option value="reset">Reset Standby</option><option value="nom">Replay Nominal Run</option><option value="e04">Inject E04 PnL Drift</option><option value="e03">Inject E03 URL Pointer Fault</option><option value="p19">Inject P19 Latency Spike</option>
-</select>
-<button id="teSimVNextBtn" type="button" style="border-color:rgba(168,85,247,.7);color:#A855F7;font-weight:700" title="Run 5-step Q vNext patching loop simulation">SIM vNext</button>
-<button data-act="probes">RUN PROBES</button>
-<button data-act="snap">COPY FULL SNAPSHOT</button>
-<button data-act="cfg">CONFIG</button>
+  <button class="mob-btn" data-act="toggleL">APPS</button>
+  <div class="brand"><span class="eye-dot" id="eyeDot"></span>THIRD EYE // ALL-SEEING</div>
+  <span class="pill c-ok" id="sysPill">BOOTING</span>
+  <span class="pill c-ast" id="bpHash">HASH:----</span>
+  <span class="pill c-mu" id="bpCount">0 APPS</span>
+  <span class="pill c-mu" id="qBeat">Q:---</span>
+  <span class="sp"></span>
+  <button data-act="probe">PROBE NOW</button>
+  <button data-act="simVnext">SIM vNext</button>
+  <button data-act="copyWatch">WATCH CMD</button>
+  <button data-act="vault">VAULT</button>
+  <button class="mob-btn" data-act="toggleR">INSPECT</button>
 </header>
+
 <main>
-<section id="L"><input id="q" placeholder="Filter P01..P24, file, or edge..." aria-label="Filter quanta"><div class="sc" id="tree"></div></section>
-<section id="C">
-<style id="te-ui-enh">
-#C{display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important}
-#g,#g[hidden]{display:block!important;flex:1 1 58%;min-height:240px;width:100%}
-#V:not([hidden]){flex:1 1 42%;overflow:auto;border-top:1px solid rgba(148,163,184,.2)}
-#tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#teFocusBtn{margin-left:auto;background:rgba(0,245,212,.12);color:#00f5d4;border:1px solid rgba(0,245,212,.45);border-radius:6px;padding:4px 10px;font:700 11px/1.2 monospace;cursor:pointer}
-#teFocusBtn.on{background:#00f5d4;color:#071018}
-body.te-focus #L,body.te-focus #R,body.te-focus #V,body.te-focus header,body.te-focus #tabs button:not(#teFocusBtn){display:none!important}
-body.te-focus #C{position:fixed!important;inset:0!important;z-index:900!important;background:var(--bg,#070b12)!important;padding:8px!important}
-body.te-focus #g{flex:1 1 100%!important;height:100%!important}
-@keyframes teErrPulse{0%,100%{stroke:#ff3b5c;filter:drop-shadow(0 0 4px #ff3b5c);opacity:1}50%{stroke:#ff8fa3;filter:drop-shadow(0 0 14px #ff3b5c);opacity:.6}}
-@keyframes teRing{0%{r:7;opacity:.95;stroke-width:3}100%{r:26;opacity:0;stroke-width:.6}}
-#g .e.B path:not(.hit){stroke:#ff3b5c!important;stroke-width:2.8!important;animation:teErrPulse 1.1s ease-in-out infinite}
-#g .e.B rect{stroke:#ff3b5c!important;fill:rgba(255,59,92,.2)!important;animation:teErrPulse 1.1s ease-in-out infinite}
-#g .n.B rect{stroke:#ff3b5c!important;stroke-width:2.2!important;animation:teErrPulse 1.1s ease-in-out infinite}
-#g .te-ring{fill:none;stroke:#ff3b5c;animation:teRing 1.3s ease-out infinite;pointer-events:none}
-#C{background:#000000!important}
-#teGalaxyBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-#g{position:relative;z-index:1;background:transparent!important}
-#tabs,#zm{z-index:5}
-#teErrHud{position:absolute;right:12px;bottom:92px;z-index:50;max-width:420px;min-width:260px;background:rgba(0,4,50,.94);border:1px solid rgba(255,61,90,.75);border-left:4px solid #FF3D5A;border-radius:8px;padding:10px 12px;color:#f8fafc;font:12px/1.4 ui-monospace,monospace;box-shadow:0 8px 28px rgba(255,61,90,.28)}
-#teErrHud.drift{border-color:rgba(245,158,11,.75);border-left-color:#F59E0B;box-shadow:0 8px 28px rgba(245,158,11,.22)}
-#teErrHud .te-eh-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-#teErrHud .te-eh-dot{width:9px;height:9px;border-radius:50%;background:#FF3D5A;box-shadow:0 0 10px #FF3D5A;flex:0 0 auto;animation:teErrPulse 1s infinite}
-#teErrHud.drift .te-eh-dot{background:#F59E0B;box-shadow:0 0 10px #F59E0B}
-#teErrHud .te-eh-title{font-weight:700;color:#ff8fa3;font-size:11px;letter-spacing:.4px}
-#teErrHud.drift .te-eh-title{color:#fcd34d}
-#teErrHud .te-eh-close{margin-left:auto;background:none;border:none;color:#94a3b8;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
-#teErrHud .te-eh-msg{color:#f1f5f9;word-break:break-word;margin-bottom:6px}
-#teErrHud .te-eh-det{color:#cbd5e1;font-size:11px;background:rgba(255,255,255,.05);padding:5px 7px;border-radius:5px;margin-bottom:7px;max-height:76px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-#teErrHud .te-eh-fix{background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.35);border-radius:5px;padding:6px 8px;color:#99f6e4;font-size:11px}
-#teErrHud .te-eh-fix b{color:#00F5D4}
-#teVNextHud{position:absolute;right:12px;bottom:10px;z-index:40;background:rgba(0,4,50,.88);backdrop-filter:blur(8px);border:1px solid rgba(0,245,212,.35);border-radius:8px;padding:7px 10px;color:#eef6ff;font:10px/1.3 var(--mono);box-shadow:0 6px 24px rgba(0,0,0,.7),0 0 16px rgba(168,85,247,.18);max-width:calc(100% - 170px);overflow:hidden}
-#teVNextHud .vn-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;white-space:nowrap}
-#teVNextHud .vn-title{font-weight:700;color:#00F5D4;letter-spacing:.6px}
-#teVNextHud .vn-gate{padding:1px 6px;border-radius:3px;border:1px solid rgba(100,116,139,.6);color:#94a3b8;font-weight:700}
-#teVNextHud .vn-gate.ok{border-color:#00FF85;color:#00FF85;box-shadow:0 0 8px rgba(0,255,133,.3)}
-#teVNextHud .vn-gate.run{border-color:#00F5D4;color:#00F5D4;box-shadow:0 0 8px rgba(0,245,212,.3)}
-#teVNextHud .vn-gate.warn{border-color:#F59E0B;color:#F59E0B;box-shadow:0 0 8px rgba(245,158,11,.35)}
-#teVNextHud .vn-gate.fail{border-color:#FF3D5A;color:#FF3D5A;box-shadow:0 0 8px rgba(255,61,90,.4)}
-#teVNextHud .vn-lat{margin-left:auto;color:#A855F7;font-weight:700}
-#teVNextHud .vn-steps{display:flex;align-items:center;gap:4px;white-space:nowrap}
-#teVNextHud .vn-st{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(35,35,38,.85);border:1px solid rgba(100,116,139,.35);color:#8b9bb8;transition:all .2s}
-#teVNextHud .vn-st i{width:6px;height:6px;border-radius:50%;background:#475569;display:inline-block}
-#teVNextHud .vn-arr{color:rgba(168,85,247,.55);font-size:9px}
-#teVNextHud .vn-st.active{border-color:#00F5D4;color:#eef6ff;box-shadow:0 0 10px rgba(0,245,212,.35)}
-#teVNextHud .vn-st.active i{background:#00F5D4;box-shadow:0 0 8px #00F5D4}
-#teVNextHud .vn-st.ok{border-color:#00FF85;color:#00FF85}
-#teVNextHud .vn-st.ok i{background:#00FF85;box-shadow:0 0 8px #00FF85}
-#teVNextHud .vn-st.warn{border-color:#F59E0B;color:#F59E0B;box-shadow:0 0 10px rgba(245,158,11,.35)}
-#teVNextHud .vn-st.warn i{background:#F59E0B;box-shadow:0 0 8px #F59E0B}
-#teVNextHud .vn-st.fail{border-color:#FF3D5A;color:#FF3D5A;box-shadow:0 0 10px rgba(255,61,90,.45)}
-#teVNextHud .vn-st.fail i{background:#FF3D5A;box-shadow:0 0 8px #FF3D5A}
-#teVNextHud .vn-det{margin-top:4px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:460px}
-</style>
-<canvas id="teGalaxyBg" aria-hidden="true"></canvas>
-<div id="tabs"><button data-view="g">INTERACTION GRAPH</button><button data-view="m">CROSS-DEPENDENCY MATRIX</button><button data-view="p">ACTIVE EDGE PROBES</button><button id="teFocusBtn" type="button" title="Hide or unhide other panels">HIDE OTHERS</button></div>
-<svg id="g" viewBox="-10 30 850 540"><defs id="defs"></defs><defs id="teGalaxyDefs"><linearGradient id="teCoreGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#050b3a" stop-opacity="0.96"/><stop offset="60%" stop-color="#0a0e24" stop-opacity="0.94"/><stop offset="100%" stop-color="#14141a" stop-opacity="0.96"/></linearGradient><radialGradient id="teHaloO" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00FF85" stop-opacity="0.45"/><stop offset="100%" stop-color="#00FF85" stop-opacity="0"/></radialGradient><radialGradient id="teHaloA" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00F5D4" stop-opacity="0.42"/><stop offset="100%" stop-color="#00F5D4" stop-opacity="0"/></radialGradient><radialGradient id="teHaloD" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.48"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient><radialGradient id="teHaloB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FF3D5A" stop-opacity="0.55"/><stop offset="100%" stop-color="#FF3D5A" stop-opacity="0"/></radialGradient><radialGradient id="teHaloS" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#A855F7" stop-opacity="0.32"/><stop offset="100%" stop-color="#A855F7" stop-opacity="0"/></radialGradient><filter id="teGlowO" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowA" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowD" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g><g id="fx"></g></svg>
-<div id="teErrHud" hidden><div class="te-eh-top"><span class="te-eh-dot"></span><span class="te-eh-title" id="teErrTitle">FAULT DETECTED</span><button class="te-eh-close" id="teErrClose" type="button" aria-label="Dismiss">×</button></div><div class="te-eh-msg" id="teErrMsg"></div><div class="te-eh-det" id="teErrDet" hidden></div><div class="te-eh-fix" id="teErrFix"></div></div>
-<div id="teVNextHud" aria-label="Q vNext Patching Loop Telemetry"><div class="vn-top"><span class="vn-title">Q vNext LOOP</span><span class="vn-gate" id="vnGate">IDLE</span><span class="vn-lat" id="vnLat">--ms</span></div><div class="vn-steps"><span class="vn-st" data-vn="ast"><i></i>AST MAP</span><span class="vn-arr">→</span><span class="vn-st" data-vn="ai"><i></i>AI GEN</span><span class="vn-arr">→</span><span class="vn-st" data-vn="pre"><i></i>PREFLIGHT</span><span class="vn-arr">→</span><span class="vn-st" data-vn="heal"><i></i>SELF-HEAL</span><span class="vn-arr">→</span><span class="vn-st" data-vn="live"><i></i>ATOMIC LIVE</span></div><div class="vn-det" id="vnDet">Awaiting Q vNext telemetry or SIM vNext</div></div>
-<div id="V" hidden></div>
-<script>
-(function(){
-  var focusBtn = document.getElementById('teFocusBtn');
-  var hud = document.getElementById('teErrHud');
-  var elTitle = document.getElementById('teErrTitle');
-  var elMsg = document.getElementById('teErrMsg');
-  var elDet = document.getElementById('teErrDet');
-  var elFix = document.getElementById('teErrFix');
-  var closeBtn = document.getElementById('teErrClose');
-  var lastDismissedSig = '';
+  <section id="L">
+    <div class="pane-bar">
+      <input id="qFilter" placeholder="Filter app, stack, symbol..." aria-label="Filter workspace">
+      <button data-act="firstDrift" title="Jump to first drift/fault (F)">!</button>
+    </div>
+    <div class="sc" id="tree"></div>
+  </section>
 
-  function syncFocusBtn(){
-    var on = document.body.classList.contains('te-focus');
-    if(focusBtn){
-      focusBtn.classList.toggle('on', on);
-      focusBtn.textContent = on ? 'SHOW OTHERS' : 'HIDE OTHERS';
-    }
-  }
-  if(focusBtn){
-    focusBtn.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      document.body.classList.toggle('te-focus');
-      try { localStorage.setItem('third_eye_focus_v1', document.body.classList.contains('te-focus') ? '1' : '0'); } catch(_){}
-      syncFocusBtn();
-    });
-  }
-  try {
-    if(localStorage.getItem('third_eye_focus_v1') === '1') document.body.classList.add('te-focus');
-  } catch(_){}
-  syncFocusBtn();
+  <section id="C">
+    <canvas id="teGalaxyBg"></canvas>
+    <div id="topDock">
+      <div id="tabs">
+        <button data-view="g" class="on">GALAXY BLUEPRINT</button>
+        <button data-view="w">WATCHTOWER</button>
+        <button data-view="m">DEPENDENCY MATRIX</button>
+        <button data-view="e">MUTATION LOG</button>
+      </div>
+      <div id="edgeFilter">
+        <button data-edge="all" class="on">ALL EDGES</button>
+        <button data-edge="core">SPINES+REF</button>
+        <button data-edge="patch">Q PATCH</button>
+      </div>
+    </div>
 
-  if(closeBtn){
-    closeBtn.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      if(hud){ lastDismissedSig = hud.getAttribute('data-sig') || ''; hud.hidden = true; }
-    });
-  }
+    <svg id="g" viewBox="-490 -450 980 900">
+      <defs id="defs">
+        <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.95"/>
+          <stop offset="45%" stop-color="#000432" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g id="gg"></g>
+      <g id="fx"></g>
+    </svg>
 
-  window.__teFixFor = function(ctx){
-    var e = String((ctx && ctx.edgeId) || '').toUpperCase();
-    var q = String((ctx && ctx.quantumId) || '').toUpperCase();
-    var n = String((ctx && ctx.nodeId) || '').toUpperCase();
-    var m = String((ctx && ctx.msg) || '') + ' ' + String((ctx && ctx.detail) || '');
-    if(/cors|unreachable|network|status\s*0/i.test(m)) return 'Check devpatch.js CORS whitelist for this origin and verify Render /ping responds HTTP 200.';
-    if(e==='E01'||q==='P02'||/gh\s*key|configured/i.test(m)) return 'Verify ghToken in Firebase /splitView/keys.json and restart Render so boot hydration succeeds.';
-    if(e==='E02'||q==='P03'||/bal\s*null|deriv/i.test(m)) return 'Check Deriv WebSocket connection on Render /status and confirm the Deriv API token is valid.';
-    if(e==='E03'||q==='P06'||q==='P22'||/ptr|specs|dev_hub/i.test(m)) return 'Align DEV_HUB_URL in Q/DevHubClient.kt to pinned deployment P38lBK4w and re-run devhub-deploy.ps1.';
-    if(e==='E04'||q==='P12'||/parity|delta|Δ\$|hotcache/i.test(m)) return 'Trigger ?action=hotcache&scope=today&refresh=1 on DEV_HUB and confirm UTC_DAY (05:30 IST) cutoff parity.';
-    if(e==='E05'||n==='S2'||/gemini|429|404|voice|live|vision|ready|timeout/i.test(m)) return 'Verify Firebase /splitView/keys/geminiKey.json, check GeminiApiClient fallback (gemini-4-hydrogen -> 3.5/3.1-flash-lite), or tap BRAIN HUD in Q to inspect WS/DOM/Vision.';
-    if(e==='E06'||q==='P19'||q==='P20'||q==='P11'||/apply|\/trade/i.test(m)) return 'Inspect Render /dev/api/state apply timings (scan/guard/write) or verify direct Q-to-Render network RTT.';
-    if(e==='E07'||q==='P21'||/push/i.test(m)) return 'Ensure autoPush is enabled on Render /dev/api/state and confirm the GitHub PAT has contents:write scope.';
-    if(e==='E08'||/≠|sha|commit/i.test(m)) return 'Wait for Render auto-redeploy to finish or trigger a manual Render deploy to match GitHub main HEAD.';
-    if(e==='E09'||/empty map|manifest/i.test(m)) return 'Run ?action=map&repo=FFTBOT on DEV_HUB and verify GitHub API rate limit / token.';
-    if(q==='P01'||n==='S3'||/ping|ws=/i.test(m)) return 'Wake Render via /ping, inspect Render logs for restarts, and confirm Deriv WS is connected.';
-if(e==='E10'||q==='P24'||/ota|shizuku|a11y|perm/i.test(m)) return 'Run local_deploy.ps1 (auto-runs adb_grant_all.ps1 for 66 perms + Shizuku + A11y) or broadcast com.q.app.AUTO_TEST --es cmd ota_kick.';
-if(/mic|fastvoice|rms=0/i.test(m)) return 'Verify Universal Mic Arbitration: Normal (Green Orb) runs FastVoice; IDE (Sparkle) stops FastVoice for exclusive Gemini 4 Live mic access.';
-    return 'Click the red pulsing edge or node to inspect its payload diff and copy the AI Repair Packet.';
-  };
+    <div id="V" hidden></div>
 
-  window.__teShowErr = function(ctx){
-    if(!hud || !ctx) return;
-    var lvl = String(ctx.level || 'ERR').toUpperCase();
-    var parts = [lvl === 'DRIFT' ? 'DRIFT ALERT' : 'RED ALERT'];
-    if(ctx.edgeId) parts.push(ctx.edgeId);
-    if(ctx.nodeId) parts.push(ctx.nodeId);
-    if(ctx.quantumId) parts.push(ctx.quantumId);
-    var detStr = '';
-    if(ctx.payload != null){
-      try { detStr = typeof ctx.payload === 'string' ? ctx.payload : JSON.stringify(ctx.payload); } catch(_){}
-    } else if(ctx.detail){
-      detStr = String(ctx.detail);
-    }
-    var sig = parts.join('|') + '|' + (ctx.msg || '') + '|' + detStr.slice(0, 80);
-    if(sig === lastDismissedSig && ctx.fromSync) return;
-    hud.setAttribute('data-sig', sig);
-    hud.classList.toggle('drift', lvl === 'DRIFT');
-    if(elTitle) elTitle.textContent = parts.join(' · ');
-    if(elMsg) elMsg.textContent = ctx.msg || 'Fault detected in system graph.';
-    if(elDet){
-      if(detStr){ elDet.textContent = detStr.slice(0, 320); elDet.hidden = false; }
-      else { elDet.hidden = true; }
-    }
-    if(elFix) elFix.innerHTML = '<b>FIX RECOMMENDATION:</b> ' + window.__teFixFor({ edgeId: ctx.edgeId, nodeId: ctx.nodeId, quantumId: ctx.quantumId, msg: ctx.msg, detail: detStr });
-    hud.hidden = false;
-  };
+    <div id="zm">
+      <button data-act="zin">+</button>
+      <button data-act="zout">-</button>
+      <button data-act="fit">FIT</button>
+      <button data-act="clearSel">ALL</button>
+    </div>
 
-  window.__teSyncFault = function(ws){
-    if(!ws) return;
-    var badEdge = null, badNode = null, i;
-    for(i=0; i<(ws.edges||[]).length; i++){ if(ws.edges[i].status === 'B'){ badEdge = ws.edges[i]; break; } }
-    if(!badEdge){
-      for(i=0; i<(ws.nodes||[]).length; i++){ if(ws.nodes[i].status === 'B'){ badNode = ws.nodes[i]; break; } }
-    }
-        if(badEdge){
-      window.__teShowErr({ fromSync: true, level: 'ERR', edgeId: badEdge.id, msg: (badEdge.label || badEdge.id) + (badEdge.badgeText ? ' (' + badEdge.badgeText + ')' : ''), payload: badEdge.diff || badEdge.lastError });
-    } else if(badNode){
-      window.__teShowErr({ fromSync: true, level: 'ERR', nodeId: badNode.id, msg: badNode.id + ' ' + (badNode.name || '') + ' reported FAULT', payload: badNode.meta });
-    }
-  };
+    <div id="teVNextHud">
+      <div class="vn-top">
+        <span class="c-ast">Q vNext HARDCORE ONE-SHOT</span>
+        <span class="pill c-ok" id="vnBadge">0-PULL READY</span>
+      </div>
+      <div class="vn-stages">
+        <div class="vn-st" data-st="ast">AST MAP</div>
+        <div class="vn-st" data-st="ai">AI GEN</div>
+        <div class="vn-st" data-st="pre">PREFLIGHT</div>
+        <div class="vn-st" data-st="heal">SELF-HEAL</div>
+        <div class="vn-st" data-st="live">ATOMIC LIVE</div>
+      </div>
+      <div class="vn-detail" id="vnDetail">Watching Firebase RTDB blueprint + external probes...</div>
+    </div>
+  </section>
 
-    /* Deep-Space Floating Galaxy Canvas */
-  (function initGalaxy(){
-    var cv = document.getElementById('teGalaxyBg');
-    var host = document.getElementById('C');
-    if(!cv || !host) return;
-    var ctx = cv.getContext('2d');
-    if(!ctx) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)');
-    var W = 1, H = 1, stars = [], nodes = [], ptr = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-    function seed(){
-      stars = []; nodes = [];
-      for(var i = 0; i < 110; i++){
-        var layer = (i % 3) + 1;
-        stars.push({ x: Math.random() * W, y: Math.random() * H, r: 0.5 + layer * 0.45, l: layer, p: Math.random() * 6.28, s: 0.008 + Math.random() * 0.02 });
-      }
-      for(var j = 0; j < 26; j++){
-        nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.24, vy: (Math.random() - 0.5) * 0.24, c: j % 3 === 0 ? '#00F5D4' : (j % 3 === 1 ? '#A855F7' : '#00FF85') });
-      }
-    }
-    function resize(){
-      var r = host.getBoundingClientRect();
-      W = Math.max(1, Math.floor(r.width));
-      H = Math.max(1, Math.floor(r.height));
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = W * dpr; cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if(!stars.length) seed();
-    }
-    resize();
-    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(host);
-    else window.addEventListener('resize', resize);
-    host.addEventListener('pointermove', function(e){
-      var r = host.getBoundingClientRect();
-      if(r.width && r.height){ ptr.tx = (e.clientX - r.left) / r.width; ptr.ty = (e.clientY - r.top) / r.height; }
-    }, { passive: true });
-    function frame(t){
-      ptr.x += (ptr.tx - ptr.x) * 0.05;
-      ptr.y += (ptr.ty - ptr.y) * 0.05;
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, W, H);
-      var ox = (ptr.x - 0.5) * 28, oy = (ptr.y - 0.5) * 20;
-      var g1 = ctx.createRadialGradient(W * 0.28 + ox, H * 0.3 + oy, 10, W * 0.28 + ox, H * 0.3 + oy, Math.max(W, H) * 0.55);
-      g1.addColorStop(0, 'rgba(168,85,247,0.14)'); g1.addColorStop(0.55, 'rgba(0,4,50,0.18)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
-      var g2 = ctx.createRadialGradient(W * 0.76 - ox * 0.8, H * 0.72 - oy * 0.8, 10, W * 0.76 - ox * 0.8, H * 0.72 - oy * 0.8, Math.max(W, H) * 0.48);
-      g2.addColorStop(0, 'rgba(0,245,212,0.10)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-      for(var i = 0; i < stars.length; i++){
-        var s = stars[i];
-        var sx = (s.x + ox * (s.l * 0.28) + W) % W;
-        var sy = (s.y + oy * (s.l * 0.28) + H) % H;
-        var a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.0015 * s.l + s.p));
-        ctx.fillStyle = s.l === 3 ? 'rgba(0,245,212,' + a.toFixed(2) + ')' : 'rgba(238,246,255,' + (a * 0.85).toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, 6.283); ctx.fill();
-      }
-      var calmNow = reduce && reduce.matches;
-      for(var j = 0; j < nodes.length; j++){
-        var n = nodes[j];
-        if(!calmNow){ n.x += n.vx; n.y += n.vy; if(n.x < 0 || n.x > W) n.vx *= -1; if(n.y < 0 || n.y > H) n.vy *= -1; }
-        for(var k = j + 1; k < nodes.length; k++){
-          var m = nodes[k], dx = n.x - m.x, dy = n.y - m.y, d2 = dx * dx + dy * dy;
-          if(d2 < 14400){
-            var al = (1 - Math.sqrt(d2) / 120) * 0.22;
-            ctx.strokeStyle = 'rgba(0,245,212,' + al.toFixed(3) + ')';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.moveTo(n.x + ox * 0.35, n.y + oy * 0.35); ctx.lineTo(m.x + ox * 0.35, m.y + oy * 0.35); ctx.stroke();
-          }
-        }
-        ctx.fillStyle = n.c; ctx.globalAlpha = 0.72;
-        ctx.beginPath(); ctx.arc(n.x + ox * 0.35, n.y + oy * 0.35, 1.5, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-      if(!calmNow) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })();
-
-  /* Q vNext Floating HUD Telemetry Controller */
-  var vnGate = document.getElementById('vnGate');
-  var vnLat = document.getElementById('vnLat');
-  var vnDet = document.getElementById('vnDet');
-  var vnOrder = ['ast', 'ai', 'pre', 'heal', 'live'];
-  function setVnStage(stage, state, gateText, gateCls, detail, latMs){
-    var idx = vnOrder.indexOf(stage);
-    var els = document.querySelectorAll('#teVNextHud .vn-st');
-    for(var i = 0; i < els.length; i++){
-      var k = els[i].getAttribute('data-vn');
-      var ki = vnOrder.indexOf(k);
-      els[i].classList.remove('active', 'ok', 'warn', 'fail');
-      if(ki < idx && state !== 'idle') els[i].classList.add('ok');
-      else if(k === stage && state && state !== 'idle') els[i].classList.add(state);
-    }
-    if(vnGate){ vnGate.textContent = gateText || 'IDLE'; vnGate.className = 'vn-gate' + (gateCls ? ' ' + gateCls : ''); }
-    if(vnLat && latMs != null) vnLat.textContent = latMs + 'ms';
-    if(vnDet && detail) vnDet.textContent = detail;
-  }
-  window.__teVNextSet = setVnStage;
-  window.__teVNextUpdate = function(ev){
-    if(!ev) return;
-    var q = String(ev.quantumId || '').toUpperCase();
-    var m = String(ev.msg || '');
-    var txt = q + ' ' + m;
-    var lat = ev.ms != null ? ev.ms : null;
-    var api = window.__teApi;
-    if(/VERIFIED LIVE|HOT-APPLY|ATOMIC GITHUB COMMIT|P20|P21/i.test(txt)){
-      setVnStage('live', 'ok', 'VERIFIED LIVE', 'ok', m || 'Atomic commit verified live', lat);
-      if(api){ api.pulse('E06', 'O'); api.pulse('E07', 'O'); }
-    } else if(/SELF-REPAIR|SELF-HEAL|CIRCUIT BREAKER|P17/i.test(txt)){
-      var isFail = /CIRCUIT BREAKER|FAIL|ERR/i.test(txt) || ev.level === 'ERR';
-      setVnStage('heal', isFail ? 'fail' : 'warn', isFail ? 'BREAKER' : 'SELF-HEAL', isFail ? 'fail' : 'warn', m || 'Zero-Human Self-Heal retry', lat);
-      if(api) api.pulse('E05', isFail ? 'B' : 'D');
-    } else if(/PREFLIGHT|SYNTAX GATE|GATE BLOCKED/i.test(txt)){
-      var blocked = /FAIL|BLOCKED/i.test(txt) || ev.level === 'ERR';
-      setVnStage('pre', blocked ? 'fail' : 'ok', blocked ? 'GATE BLOCKED' : 'PREFLIGHT PASS', blocked ? 'fail' : 'ok', m || 'Pre-Flight Syntax Gate', lat);
-      if(api) api.pulse('E06', blocked ? 'B' : 'O');
-    } else if(/PATCH GENERATED|AI GEN|P16/i.test(txt)){
-      setVnStage('ai', 'active', 'AI GEN', 'run', m || 'Patch diff emitted', lat);
-      if(api) api.pulse('E05', 'A');
-    } else if(/AST|SLICE|META-MAP|P15/i.test(txt)){
-      setVnStage('ast', 'active', 'AST HIT', 'run', m || '0ms AST Meta-Map slice', lat);
-      if(api) api.pulse('E06', 'A');
-    }
-  };
-
-  window.__teRunVNextSim = function(){
-    var api = window.__teApi;
-    if(!api) return;
-    api.clearTimers();
-    api.setMode('SIMULATION');
-    var steps = [
-      [0, function(){
-        api.up('nodes', 'S1', { status: 'O', version: 'vNext-AST' });
-        api.up('edges', 'E06', { status: 'O', latencyMs: 12, badgeText: 'AST 12ms' });
-        api.up('quanta', 'P15', { status: 'O', lastMs: 12 });
-        api.ingest({ level: 'INFO', loop: 'L4', quantumId: 'P15', edgeId: 'E06', nodeId: 'S1', ms: 12, msg: 'AST Meta-Map hit: 0ms RAM slice (index.html)' });
-      }],
-      [1100, function(){
-        api.up('nodes', 'S2', { status: 'O', version: 'G4-vNext' });
-        api.up('edges', 'E05', { status: 'O', latencyMs: 185, badgeText: 'AI 185ms' });
-        api.ingest({ level: 'INFO', loop: 'L4', quantumId: 'P16', edgeId: 'E05', nodeId: 'S2', ms: 185, msg: 'Patch generated: ==== FILE: index.html ====' });
-      }],
-      [2200, function(){
-        api.up('edges', 'E06', { status: 'B', latencyMs: 19, badgeText: 'GATE BLOCKED' });
-        api.up('quanta', 'P19', { status: 'B', lastMs: 19 });
-        api.ingest({ level: 'ERR', loop: 'L4', quantumId: 'P19', edgeId: 'E06', nodeId: 'S3', ms: 19, msg: 'vNext preflight FAIL: GATE BLOCKED (unclosed brace)' });
-      }],
-      [3500, function(){
-        if(hud) hud.hidden = true;
-        api.up('edges', 'E05', { status: 'D', latencyMs: 210, badgeText: 'SELF-HEAL' });
-        api.up('quanta', 'P17', { status: 'D', lastMs: 210 });
-        api.ingest({ level: 'DRIFT', loop: 'L4', quantumId: 'P17', edgeId: 'E05', nodeId: 'S2', ms: 210, msg: 'Self-repair retry #1: Zero-Human AST anchor fix' });
-      }],
-      [4800, function(){
-        if(hud) hud.hidden = true;
-        api.up('edges', 'E05', { status: 'O', latencyMs: 140, badgeText: 'OK 140ms' });
-        api.up('edges', 'E06', { status: 'O', latencyMs: 14, badgeText: 'PASS 14ms' });
-        api.up('quanta', 'P17', { status: 'O', lastMs: 140 });
-        api.up('quanta', 'P19', { status: 'O', lastMs: 14 });
-        api.ingest({ level: 'OK', loop: 'L4', quantumId: 'P19', edgeId: 'E06', nodeId: 'S3', ms: 14, msg: 'vNext preflight PASS: 0 syntax faults' });
-      }],
-      [6000, function(){
-        api.up('nodes', 'S3', { status: 'O', version: 'LIVE' });
-        api.up('nodes', 'S5', { status: 'O', version: 'SHA-OK' });
-        api.up('edges', 'E07', { status: 'O', latencyMs: 310, badgeText: 'ATOMIC 310ms' });
-        api.up('quanta', 'P20', { status: 'O', lastMs: 180 });
-        api.up('quanta', 'P21', { status: 'O', lastMs: 310 });
-        api.ingest({ level: 'OK', loop: 'L4', quantumId: 'P21', edgeId: 'E07', nodeId: 'S5', ms: 310, msg: 'Atomic GitHub commit VERIFIED LIVE on main' });
-      }]
-    ];
-    for(var i = 0; i < steps.length; i++){
-      api.addTimer(setTimeout(steps[i][1], steps[i][0]));
-    }
-  };
-
-  var simBtn = document.getElementById('teSimVNextBtn');
-  if(simBtn) simBtn.addEventListener('click', function(){ window.__teRunVNextSim(); });
-  var simSel = document.getElementById('sim');
-  if(simSel) simSel.addEventListener('change', function(){
-    if(simSel.value === 'vnext'){ simSel.value = ''; window.__teRunVNextSim(); }
-  });
-})();
-</script>
-<div id="zm"><button data-act="zin">+</button><button data-act="zout">−</button><button data-act="fit">FIT</button><button data-act="lab">LABELS</button></div>
-</section>
-<section id="R">
-<div class="sc" id="ins"></div>
-<div id="pkbar" style="display:flex;gap:6px;margin:6px"><button id="pk" style="flex:1;margin:0" data-act="packet">COPY AI REPAIR PACKET</button><button id="pkq" style="flex:1;margin:0;background:var(--O);border-color:var(--O);color:var(--bg);font-weight:800" data-act="sendq" hidden>SEND TO Q PAYLOAD</button></div>
-<div id="rec">
-<div class="rh"><b>FLIGHT RECORDER</b><span class="m mu" id="cnt"></span><span class="sp"></span><button id="pause" data-act="pause">PAUSE</button><button data-act="clr">CLEAR</button><button data-f="ALL">ALL</button><button data-f="ERR">ERR/DRIFT</button><button data-f="SEL">SELECTED</button><input id="s" placeholder="Search events" aria-label="Search events"></div>
-<div class="sc" id="log"></div>
-</div>
-</section>
+  <section id="R">
+    <div class="sc" id="ins"></div>
+    <div id="pkbar">
+      <button data-act="copyPacket">COPY AI AUDIT PACKET</button>
+      <button data-act="openLive">OPEN LIVE</button>
+    </div>
+    <div class="sc" id="log"></div>
+  </section>
 </main>
-<dialog id="cfg"><h2>Config vault</h2><div id="fields"></div>
-<p class="D">Stored unencrypted in this browser. All Pages sites under one github.io username share this storage. Use a read-only, fine-grained PAT.</p>
-<button data-act="save">SAVE TO LOCALSTORAGE</button> <button data-act="clear">CLEAR VAULT</button> <button data-act="export">EXPORT WORKSPACE JSON</button> <button data-act="close">CLOSE</button></dialog>
-<script>
-/* THIRD EYE. Adapter writes (update*, setProbeResult, ingestEvent) target workspace 'fft'
-   unless the patch/event sets .workspace. Probe ids: pointer, commit, telemetry, latency, liveness. */
-(()=>{'use strict';
-// id|name|x|y|w|description|files
-const N=`S1|Q v6.0 Unified IDE|270|50|180|888znq/Q Always-IDE APK: 2-row Obsidian Dock, 11-repo switcher (GitHubRepoEngine), Draft-First Payload Capsule, QMiniClaudePane, FastVoice <-> G4 Live mic arbitration, QAutoUpdater + QHotTheme/QHotUi.|MainActivity.kt,GitHubRepoEngine.kt,PatchOrchestrator.kt,LocalRepoCache.kt,GeminiLiveVoice.kt,QMiniClaudePane.kt
-S2|AI Plane: G4 Live + Pane|0|50|180|Hybrid AI plane: models/gemini-4-live (audio + JPEG vision + DOM drafting via set_prompt/click_payload), Universal AI Web Pane (ClaudeAskBridge), Direct REST fallback (gemini-4-hydrogen).|GeminiLiveVoice.kt,ClaudeAskBridge.kt,GeminiApiClient.kt,DirectApiPatchLoop.kt
-S3|Live Targets: Render + Pages|560|50|260|888znq/FFTBOT Render live server (/ping, /status, /trade, /dev/api/apply, /dev/api/push) + GitHub Pages live web apps (888znq.github.io/*).|src/devpatch.js,GitHub Pages
-S4|DEV_HUB Ledger|270|470|180|DEV_HUB v4.1 Apps Script: LIVE_STATE, TRADES_LOG, DAILY_HISTORY, PATCH_AUDIT, REPO_MANIFEST, Drive mirror, fallback patcher, 5m & daily cron.|DEV_HUB v4.1
-S5|GitHub · Firebase · Deriv|560|470|260|Durable truth: GitHub Git Data API atomic commits, CI Releases (build-apk.yml), Firebase RTDB secrets + /third_eye_audit/q_device.json + SSE flight recorder, Deriv WS.|GitHub main,Firebase RTDB,Deriv WS
-S6|PC Toolchain + CI OTA|0|470|180|Windows 11 local_deploy.ps1, adb_grant_all.ps1 + q_grant_all.sh (66 perms + Shizuku + A11y), q_force_test.ps1, and monotonic-epoch CI silent Shizuku OTA.|local_deploy.ps1,adb_grant_all.ps1,q_force_test.ps1,QAutoUpdater.kt`;
-// id|from|to|bidirectional|budgetMs|path|badgeX|badgeY|label|invariant|failureSig|files
-const E=`E01|S5|S3|0|3000|M590 470V126|590|180|Firebase Boot Secret Hydration|GITHUB_TOKEN & geminiKey sync on start in under 3000ms|Missing token, pushes or Gemini calls fail silently. Gate on hydration|Firebase RTDB
-E02|S5|S3|0|0|M655 470V126|655|250|Deriv WS Market and Trade Feed|UTC_DAY balance and trades stream is live|bal:null or empty trades. Wait for warm socket|Deriv WS
-E03|S1|S4|1|0|M340 126V470|340|290|Q ↔ DEV_HUB Contract|Pinned deployment URL, ?action=prompt, specs= slice, body.payload unwrap, open_no_key auth|Pointer drift or payload shape mismatch. Re-pin URL|DevHubClient.kt
-E04|S3|S4|1|0|M560 110L430 470|495|290|5m Cron Telemetry and PnL Parity|/trade equals HotCache 1:1 per UTC_DAY including MG Step|PnL or MG Step delta. Check Sheet '@' text format|pollFftbotLive_,/trade
-E05|S1|S2|1|0|M270 88H180|225|88|G4 Live + Universal AI Pane|Exclusive mic arbitration, set_prompt draft -> click_payload fire, ClaudeAskBridge & Direct REST fallback|WS drop, mic clash, AI pane stall, or thread violation|GeminiLiveVoice.kt,ClaudeAskBridge.kt,DirectApiPatchLoop.kt
-E06|S1|S3|0|250|M450 88H560|505|88|Direct Fast-Path & Pages Plane|FFTBOT /trade <250ms & apply <400ms E2E; universal repos reload Pages/web live|Latency over budget or stale WebView cache|src/devpatch.js,GitHubRepoEngine.kt
-E07|S3|S5|0|5000|M785 126V470|785|390|Atomic GitHub Commit + BG Push|FFTBOT Render BG push <5s; non-FFTBOT transactional Git Data API atomic commit|409 SHA drift, missing PAT, or syntax guard reject|/dev/api/push,GitHubRepoEngine.kt
-E08|S5|S3|0|0|M720 470V126|720|320|Render & GitHub Pages Deploy|main push triggers Render rebuild (lastRestartEpoch) or Pages build poll -> reload|Epoch stuck or Pages workflow failed|/dev/api/rollback,GitHubRepoEngine.kt
-E09|S4|S5|1|0|M450 508H560|505|508|Mirror and Fallback Sync|GitHub tree = Drive mirror = REPO_MANIFEST, prev_blob_sha kept|Manifest SHA mismatch. Re-sync tree|REPO_MANIFEST
-E10|S6|S1|0|0|M110 470L285 126;M180 508H270|225|508|USB Deploy + CI Shizuku OTA|local_deploy.ps1 + 66 ADB perms + Shizuku + A11y; monotonic epoch CI release promotes silently via QAutoUpdater|PermGate lock, A11y unbound, or stale APK versionCode|local_deploy.ps1,q_grant_all.sh,QAutoUpdater.kt`;
-// id|loop|label|node|edge|budgetMs (0 = none given)|upstream|crossDeps|files|invariant|failureSig
-const P=`P01|1|Render Process Boot|S3|E01|0||P21|boot_id,lastRestartEpoch|lastRestartEpoch advances only on an intended restart|Ephemeral disk wipe reverts files. Confirm BG push landed
-P02|1|Firebase Key Hydration|S3|E01|3000|P01|P21|GITHUB_TOKEN,geminiKey,Firebase RTDB|GITHUB_TOKEN & geminiKey loaded before first API call or push|Missed async load breaks P08/P21 silently. Gate on keys
-P03|1|Deriv WS Connect|S3|E02|0|P01|P11,P12|Deriv WS|Balance non-null and trades loaded before /trade is trusted|Cold WS returns bal:null. Hold parity until warm
-P04|1|Always-IDE Dock + A11y + Mic|S1|E10|0|||MainActivity.kt,MyAccessibilityService.kt,FastVoiceService.kt|2-row Obsidian Dock, 11-repo strip, A11y bound, Normal(FastVoice) <-> IDE(G4 Live) exclusive mic|A11y unbound, mic clash, or dock layout drift. Run adb_grant_all.ps1
-P05|1|Multi-Repo RAM Mirror|S1|E06|0|P04|P19|LocalRepoCache.kt,GitHubRepoEngine.kt|Active repo hydrated in RAM (0ms slice) and byte-equal to GitHub main|Stale RAM breaks P15/P19 anchor. Re-warm on repo switch
-P06|2|Q → ?action=prompt|S1|E03|0|P04|E03|DevHubClient.kt|DevHubClient URL equals live clasp deployment ID|URL pointer drift. Align with pinned deploy
-P07|2|buildFirstPromptPack_|S4|E03|0|P06||buildFirstPromptPack_,HotCache|MAP (300s cache) and HotCache assembled in full|Stale or partial pack. Invalidate MAP cache
-P08|2|Gemini 4 Live WS + Vision/DOM|S1|E05|0|P04|E05|GeminiLiveVoice.kt,Gemini4LiveConfig.kt,GeminiBrainInspector.kt|Bidi WS models/gemini-4-live open with exclusive mic, JPEG frames, WebView+A11y DOM|WS drop, mic rms=0 echo-gate stall, or invalid geminiKey
-P09|2|AI Plane Armed (Pane + G4 API)|S2|E05|0|P08||QMiniClaudePane.kt,ClaudeAskBridge.kt,DirectApiPatchLoop.kt|Universal AI pane logged in or Direct Gemini 4 API hydrated and ready|AI pane stalled/logged out or HTTP 404/429 model error
-P10|3|Voice Tool Router (Draft-First)|S1|E05|0|P09||GeminiLiveVoice.kt,MainActivity.kt|set_prompt drafts live; click_payload fires only on command; get_live_trades/inspect_screen_dom route cleanly|Premature firing, missing exact_values, or UI-thread WebView call
-P11|3|/trade Direct Fetch|S1|E06|250|P10,P03|E04|/trade,DevHubClient.kt|mg.ladder and sessions.day0 match schema|Schema key drift. Diff JSON against parser
-P12|3|5m Cron pollFftbotLive_|S4|E04|0|P03|E04|pollFftbotLive_,LIVE_STATE|Date cells stay text via setNumberFormat('@')|Sheets Date coercion corrupts parity. Format before write
-P13|3|Daily Rollup 05:35 IST|S4|E04|0|P12||DAILY_HISTORY|Rollup aligned to the UTC_DAY boundary|Trades in wrong day. Use UTC day keys
-P14|3|Gemini Voice / Trade Reply|S2|E05|0|P10,P11||GeminiLiveVoice.kt,DirectApiPatchLoop.kt,GeminiApiClient.kt|Exact live /trade numbers spoken via gemini-4-live or returned via flash-lite/hydrogen|Fabricated numbers or API error. Enforce get_live_trades()
-P15|4|0ms Multi-Repo RAM Slice|S1|E06|50|P10,P05|P19|LocalRepoCache.kt,PatchOrchestrator.kt|localAutoSlice hits target lines for activeRepo in <50ms + on-demand PULL|Stale RAM or truncation causes extra PULL round or anchor miss
-P16|4|Draft-First Payload Capsule|S1|E05|0|P15||MainActivity.kt,GeminiLiveVoice.kt,PatchOrchestrator.kt|Auto-expanding 1-6L capsule holds reviewed prompt + exact_values + ===SPLIT=== contract|Empty fire, unreviewed patch, or missing ===SPLIT=== marker
-P17|4|AI Pane / Direct Patch + Repair|S2|E05|0|P16||ClaudeAskBridge.kt,DirectApiPatchLoop.kt,PatchOrchestrator.kt|Active AI emits valid ==== FILE: + ===SPLIT=== diff; mismatch feeds real lines to triggerSelfRepair|PULL limit hit, pane stall, or repeated CHUNK_NOT_FOUND
-P18|4|FFTBOT vs Universal Repo Router|S1|E06|0|P17||PatchOrchestrator.kt,GitHubRepoEngine.kt|FFTBOT routes to Render hot-apply; all other 888znq/* repos route to atomic Git Data API|Wrong tier or missing GitHub PAT on non-FFTBOT repo
-P19|4|Render /dev/api/apply|S3|E06|40|P18|P20|src/devpatch.js,/dev/api/apply|scan=3 guard=15 graph=0 write=5|No duplicate check or cold graph. Profile stages
-P20|4|RAM Patch + Dynamic Reload|S1|E06|400|P19|P15,P19|LocalRepoCache.kt,PatchOrchestrator.kt,MainActivity.kt|RAM updated, active repo WebView reloaded, DOM verified, and voice receives [PATCH_VERIFIED_LIVE]|2nd consecutive patch fails or stale browser cache
-P21|4|Atomic GitHub Commit / BG Push|S3|E07|5000|P19,P02|P23|/dev/api/push,GitHubRepoEngine.kt|Transactional multi-file syntax-guarded commit lands on main with matching SHA|409 SHA drift, SYNTAX_GUARD reject, or restart race
-P22|5|Fallback CODE_PATCH|S4|E03|0|P18,P06|E03|CODE_PATCH,PATCH_AUDIT|body.payload unwrapped; open_no_key POST auth|Payload undefined or POST rejected. Unwrap body.payload
-P23|5|Render / Pages Poll + ROLLBACK|S3|E08|0|P21,P22|P01,E09|/dev/api/rollback,GitHubRepoEngine.kt|Render epoch or GitHub Pages build completes -> reload; prev_blob_sha valid for rollback|Pages workflow failed or unsafe rollback
-P24|5|PC Toolchain + CI Shizuku OTA|S6|E10|0|||local_deploy.ps1,q_grant_all.sh,q_force_test.ps1,QAutoUpdater.kt|Monotonic epoch versionCode; CI release promotes silently via Shizuku; 66 ADB perms + A11y bound|Shizuku offline, A11y unbound, or OTA versionCode regression`;
-const QCN=`S1|Q Obsidian IDE Dock|270|50|200|Always-IDE 2-row dock, 11-repo strip, Draft-First Payload Capsule, Canvas vector icons, reflow pinch zoom.|MainActivity.kt,BottomBarZoomSync.kt,BarSizer.kt
-S2|FastVoice · Vosk · Media3|0|50|200|Offline bare-metal 2-step reflex engine, HotDomReflex, FastMusicEngine, FomoActivity dashboard (Normal Green Orb).|FastVoiceService.kt,FastAccessibilityActuator.kt,FastMusicEngine.kt,FomoActivity.kt
-S3|Shizuku · A11y · PermGate|560|50|240|Unified MyAccessibilityService (Hawkeye + HotDomReflex), Shizuku UID 2000 shell, 66 ADB permissions.|MyAccessibilityService.kt,PermGateActivity.kt,ShizukuShell.kt,q_grant_all.sh
-S4|CI OTA · HotTheme · HotUi|270|440|220|QAutoUpdater silent Shizuku OTA (monotonic epoch), Firebase 1.5s hot theme/UI push, GitHub Actions release.|QAutoUpdater.kt,QHotTheme.kt,QHotUi.kt,build-apk.yml`;
-const QCE=`E01|S1|S2|1|0|M270 88H200|235|88|Universal Mic Arbitration|Normal (Green Orb) arms FastVoice; IDE (Sparkle) stops FastVoice for exclusive G4 Live mic|Mic contention or rms=0 stall|MainActivity.kt,FastVoiceService.kt,GeminiLiveVoice.kt
-E02|S1|S3|1|0|M470 88H560|515|88|Unified A11y & Shizuku Plane|MyAccessibilityService bound & scraping; Shizuku UID 2000 ready|A11y unbound or Shizuku offline -> run adb_grant_all.ps1|MyAccessibilityService.kt,ShizukuShell.kt
-E03|S4|S1|0|1500|M370 440V126|370|280|HotTheme + Silent Shizuku OTA|1.5s Firebase QHotTheme/QHotUi sync; 6s silent APK install via Shizuku|Stale versionCode or Shizuku install blocked|QAutoUpdater.kt,QHotTheme.kt,QHotUi.kt
-E04|S3|S4|0|0|M680 126L490 478|590|310|Privileged OTA Install Path|Shizuku pm install -r promotes CI release preserving logins & permissions|Shizuku permission revoked|QAutoUpdater.kt,ShizukuShell.kt`;
-const QCP=`P01|1|Always-IDE 2-Row Dock|S1|E01|0|||MainActivity.kt|11 repos + Eye + Payload Capsule + Neural AI + Voice Orb rendered cleanly|Dock clipping or missing repo pills
-P02|1|Accessibility Service Bound|S3|E02|0|||MyAccessibilityService.kt,q_grant_all.sh|Bound & serving Hawkeye + HotDomReflex without batch contention|A11y unbound on Android 16 -> run adb_grant_all.ps1
-P03|1|Shizuku UID 2000 Shell|S3|E02|0|||ShizukuShell.kt,q_grant_all.sh|Shizuku binder alive & permission granted|Shizuku stopped after reboot -> start via ADB
-P04|2|Universal Mic Arbitration|S1|E01|0|P01||MainActivity.kt,FastVoiceService.kt,GeminiLiveVoice.kt|Exactly one voice engine owns RECORD_AUDIO at any time|Both FastVoice and G4 Live holding mic
-P05|2|Offline FastVoice + Music|S2|E01|0|P04||FastVoiceService.kt,FastMusicEngine.kt,HotDomReflex.kt|Zero-dead-zone 2-step reflex armed in Normal mode|FGS blocked or AudioRecord busy
-P06|3|QHotTheme & QHotUi 1.5s Sync|S4|E03|1500|||QHotTheme.kt,QHotUi.kt,hot-ping.yml|Live Firebase theme & UI rules applied without APK rebuild|Firebase fetch error or stale rev
-P07|4|QAutoUpdater Silent OTA|S4|E03|0|P03||QAutoUpdater.kt,build-apk.yml|Installed monotonic versionCode matches latest CI release|Older local build stuck or Shizuku install failed
-P08|5|Force-Test & ADB 66-Perm Audit|S3|E04|0|P02,P03||q_force_test.ps1,adb_grant_all.ps1|F1-F8 pass with zero FATAL EXCEPTION|Missing permission or regression`;
-const WORKSPACES={fft:{name:'Q v6.0 IDE · Multi-Repo & FFTBOT',nodes:N,edges:E,quanta:P},q_core:{name:'Q Bare-Metal Core · FastVoice · OTA',nodes:QCN,edges:QCE,quanta:QCP}};
-const PROBES=[['pointer','Pointer Parity','Q DevHubClient.kt URL vs DEV_HUB live version and specs='],['commit','Commit and Mirror Parity','GitHub HEAD SHA vs Render boot vs DEV_HUB manifest'],['telemetry','Telemetry Truth Parity','Render /trade vs HotCache: balance, trades, net PnL, MG step, delta'],['latency','Latency Budget Compliance','0ms RAM slice <50ms, apply <40ms, hot-apply <500ms, BG push <5000ms'],['liveness','Cron and Keep-Alive Liveness','Last sync age <10m, Render /ping 200'],['ota','Q Device & CI OTA Parity','Live Q phone heartbeat (verName/verCode, Shizuku, A11y, Mic, Repo) vs latest CI release']];const WORD={S:'STANDBY',O:'NOMINAL',D:'DRIFT',B:'BROKEN'},TYPE={S:'NODE',E:'EDGE',P:'QUANTUM'},LV={INFO:'A',OK:'O',DRIFT:'D',ERR:'B'},KEY='third_eye_config_v1';
-const F='firebaseDbUrl,firebaseAuth,renderUrl,devHubUrl,githubOwner,githubRepo,clientRepo,githubPat,pollIntervalSec'.split(',');
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const j=v=>typeof v==='string'?v:JSON.stringify(v,null,1)??'';
-const TF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
-const ist=t=>{const d=new Date(t??Date.now());return isNaN(d)?String(t):TF.format(d)};
-const K=s=>/^(B|FAULT|ERR)/i.test(s)?'B':/^(D|WARN|LATENCY)/i.test(s)?'D':/^(O|NOMINAL)/i.test(s)?'O':'S';
-const rows=s=>s?s.split('\n').map(l=>l.split('|')):[],list=s=>s?s.split(','):[];
-function fresh(key){const c=WORKSPACES[key];return{id:key,name:c.name,
-nodes:rows(c.nodes).map(([id,name,x,y,wd,desc,f])=>({id,name,x:+x,y:+y,w:+wd,desc,files:list(f),status:'S',meta:{},version:'',lastSeenIst:''})),
-edges:rows(c.edges).map(([id,from,to,bi,b,d,bx,by,label,invariant,failureSig,f])=>({id,from,to,bi:+bi,budgetMs:+b,d,bx:+bx,by:+by,label,invariant,failureSig,files:list(f),status:'S',latencyMs:null,badgeText:'',diff:null,lastError:null,updated:''})),
-quanta:rows(c.quanta).map(([id,l,label,node,edge,b,u,x,f,invariant,failureSig])=>({id,loop:'L'+l,label,node,edge,budgetMs:+b,lastMs:null,status:'S',upstream:list(u),crossDeps:list(x),files:list(f),invariant,failureSig,lastPayload:null,lastError:null,updated:''})),
-probes:Object.fromEntries(PROBES.map(([k])=>[k,{status:'S',summary:'',expected:null,actual:null,delta:null,checkedAtIst:''}])),logs:[]}}
-const db={};for(const k in WORKSPACES)db[k]=fresh(k);
-let w=db.fft,mode='STANDBY',sel=null,loop='ALL',view='g',filt='ALL',paused=false,frozen=[],due=0,shown=null,drag=null,timers=[];
-const FIT={x:-10,y:30,w:850,h:540};let vb={...FIT};
-const probeFns=[],saveFns=[],folded=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)');
-const byId=(a,id)=>a.find(x=>x.id===id),ent=id=>byId(w.nodes,id)||byId(w.edges,id)||byId(w.quanta,id);
-const ends=e=>e.id==='E10'?['S6','S1','S4']:[e.from,e.to];
-const worst=a=>['B','D','S'].find(k=>a.some(x=>x.status===k))||'O';
-const bad=()=>{for(const k of'BD')for(const a of[w.edges,w.quanta,w.nodes]){const x=a.find(i=>i.status===k);if(x)return x}};
-function sys(){const b=bad(),p=Object.values(w.probes);if(b?.status==='B'||p.some(x=>x.status==='B'))return'B';if(b||p.some(x=>x.status==='D'))return'D';return w.edges.every(e=>e.status==='O')?'O':'S'}
-const cfg=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
-const red=s=>{const c=cfg();for(const v of[c.githubPat,c.firebaseAuth])if(v)s=s.split(v).join('[REDACTED]');return s.replace(/gh[pousr]_\w+|github_pat_\w+|AIza[\w-]{20,}|AQ\.[\w.-]{20,}/g,'[REDACTED]')};
-const paint=()=>{due||=requestAnimationFrame(render)};
-const put=(el,h)=>{el._h!==h&&(el.innerHTML=el._h=h)};
 
-function hits(id){const s=new Set(),edge=x=>{const e=byId(w.edges,x);e&&(s.add(x),ends(e).forEach(n=>s.add(n)))},hit=x=>{s.add(x);edge(x);const q=byId(w.quanta,x);q&&(s.add(q.node),edge(q.edge))};
-hit(id);
-if(id[0]==='S')w.edges.filter(e=>ends(e).includes(id)).forEach(e=>hit(e.id));
-else w.quanta.filter(q=>q.id===id||q.edge===id).forEach(q=>[...q.upstream,...q.crossDeps].forEach(hit));
-return s}
-function loopSet(){const s=new Set();for(const q of w.quanta)if(q.loop===loop){s.add(q.node).add(q.edge);const e=byId(w.edges,q.edge);e&&ends(e).forEach(n=>s.add(n))}return s}
-const ms=v=>v>=1e4?Math.round(v/1e3)+'s':v+'ms';
-const badge=e=>e.id+' · '+(e.badgeText||(e.latencyMs!=null?ms(e.latencyMs):'--'));
-function graph(){const rs=sel?hits(sel):loop!=='ALL'?loopSet():null,cls=x=>x.status+(rs&&!rs.has(x.id)?' dim':'')+(sel===x.id?' hl':'');
-if(window.__teSyncFault)window.__teSyncFault(w);
-return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path class="aura" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}${e.status==='B'?`<circle class="te-ring" cx="${e.bx}" cy="${e.by}" r="10"/>`:''}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
-+w.nodes.map((n,i)=>{const cx=n.x+n.w/2,cy=n.y+38,halo=`url(#teHalo${n.status})`;return`<g class="n te-f${i%6} ${cls(n)}" data-id="${n.id}"><ellipse class="aura-halo" cx="${cx}" cy="${cy}" rx="${n.w*0.62}" ry="52" fill="${halo}"/><rect class="core" x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x+2} ${n.y+10}h4v56h-4z"/>${n.status==='B'?`<circle class="te-ring" cx="${n.x+n.w-14}" cy="${n.y+16}" r="8"/>`:''}<circle cx="${n.x+n.w-14}" cy="${n.y+16}" r="3.5" fill="currentColor"/><text x="${n.x+14}" y="${n.y+23}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+14}" y="${n.y+44}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+14}" y="${n.y+64}" style="fill:currentColor;font-weight:700">${WORD[n.status]}</text></g>`}).join('')}
-function tree(){const f=$('q').value.trim().toLowerCase();return['Boot & Pre-Warm','Session Init','Telemetry Parity','Hot-Apply + Push','Server Patch & Meta'].map((title,i)=>{const L='L'+(i+1),all=w.quanta.filter(q=>q.loop===L);if(!all.length||loop!=='ALL'&&loop!==L)return'';
-const hit=all.filter(q=>[q.id,q.label,q.edge,...q.files].join(' ').toLowerCase().includes(f));if(!hit.length)return'';
-return`<button class="lh" data-fold="${L}"><i class="dot ${worst(all)}"></i>${L} ${title}<span class="sp"></span><span class="m">${all.filter(q=>q.status==='O').length}/${all.length}</span></button>`+(folded.has(L)&&!f?'':hit.map(q=>{const over=q.budgetMs&&q.lastMs>q.budgetMs;return`<div class="qr ${'DB'.includes(q.status)?'x'+q.status:''} ${sel===q.id?'sel':''}" data-id="${q.id}" tabindex="0" title="${esc(q.label)}: ${WORD[q.status]}"><b class="m">${q.id}</b><i class="dot ${q.status}"></i><span>${esc(q.label)}</span><span class="m ${over?'D':'mu'}">${esc(q.lastMs??'--')}${q.budgetMs?' / '+q.budgetMs:''}ms</span>${q.budgetMs?`<div class="bar ${q.status}"><i style="width:${Math.min(100,(+q.lastMs||0)/q.budgetMs*100)}%"></i></div>`:''}</div>`}).join(''))}).join('')||'<p class="pad">No quanta to show. Clear the filter or pick FFTBOT + Q Pipeline.</p>'}
-function deps(x){if(x.id[0]==='P')return[x.upstream,x.crossDeps,x.files];
-const isE=x.id[0]==='E',qs=w.quanta.filter(q=>(isE?q.edge:q.node)===x.id);
-const above=isE?[x.from,...qs.map(q=>q.id)]:w.edges.filter(e=>(e.bi?ends(e):ends(e).slice(1)).includes(x.id)).map(e=>e.id);
-return[above,[...new Set(qs.flatMap(q=>q.crossDeps))],x.files]}
-const live=x=>x.diff??x.lastError??x.lastPayload??(x.meta&&Object.keys(x.meta).length?x.meta:null);
-function inspect(){const x=sel&&ent(sel);if(!x)return'<p class="pad">Select a node, edge or quantum.<br>Keys: F first fault, 1–5 loop, 0 all, / search, Esc clear.</p>';
-const[above,cross,files]=deps(x),d=live(x),at=x.lastSeenIst||x.updated,
-chips=(a,c)=>a.map(i=>`<button class="chip ${c}" data-id="${esc(i)}">${esc(i)}</button>`).join('')||'<span class="mu">none</span>',
-sec=(h,b)=>`<div><h3>${h}</h3>${b}</div>`;
-return`<div><span class="pill A">${TYPE[sel[0]]}</span> <b class="m">${sel}</b> <span class="pill ${x.status}">${WORD[x.status]}</span><h2>${esc(x.label||x.name)}</h2><span class="m mu">${at?'updated '+esc(at)+' IST':'never updated'}</span></div>`
-+sec('Contract invariant',esc(x.invariant||x.desc))
-+sec('Live diff',d==null?`<span class="mu">${x.status==='O'?'Contract holding, no diff':'No live data yet'}</span>`:d.expected!==undefined?`<pre class="O">expected  ${esc(j(d.expected))}</pre><pre class="B">actual    ${esc(j(d.actual))}</pre>`:`<pre>${esc(j(d))}</pre>`)
-+sec('Failure signature and fix hint',esc(x.failureSig||'Not declared'))
-+sec('Upstream dependencies',chips(above,'A'))
-+sec('Cross-dependencies and hidden couplings',chips(cross,'D'))
-+sec('Responsible files',files.map(f=>`<span class="file">${esc(f)}</span>`).join('')||'<span class="mu">none</span>')}
-function matrix(){const src=w.quanta.filter(q=>q.crossDeps.length);if(!src.length)return'<p class="pad">No couplings declared for this workspace.</p>';
-const tg=[...new Set(src.flatMap(q=>q.crossDeps))].sort();
-return`<p class="mu">Each row silently couples to the marked column. Click ■ to inspect the target.</p><table class="mx"><tr><th>source \\ breaks</th>${tg.map(t=>`<th data-id="${t}">${t}</th>`).join('')}</tr>${src.map(q=>`<tr><th data-id="${q.id}" title="${esc(q.failureSig)}">${q.id} ${esc(q.label)}</th>${tg.map(t=>q.crossDeps.includes(t)?`<td class="hit ${ent(t)?.status}" data-id="${t}" title="${q.id} → ${t}">■</td>`:'<td>·</td>').join('')}</tr>`).join('')}</table>`}
-const probeCards=()=>`<div class="cards">${PROBES.map(([k,title,cmp])=>{const p=w.probes[k];return`<div class="card ${p.status}"><b>${title}</b> <span class="pill">${WORD[p.status]}</span><div class="mu">${cmp}</div><div>${esc(p.summary||'Awaiting probe')}</div><table>${['expected','actual','delta'].map(f=>`<tr><th>${f}</th><td><pre>${esc(p[f]==null?'--':j(p[f]))}</pre></td></tr>`).join('')}</table><div class="m mu">checked ${esc(p.checkedAtIst||'--')}</div></div>`}).join('')}</div>`;
+<dialog id="cfg">
+  <h3 class="c-ast">WATCHTOWER CONFIG VAULT</h3>
+  <label>Firebase RTDB Base URL<input id="cfgFb"></label>
+  <label>GitHub Owner<input id="cfgOwner"></label>
+  <label>GitHub PAT (optional - raises external API limit)<input id="cfgPat" type="password"></label>
+  <label>External Probe Interval (sec, min 15)<input id="cfgSec" type="number" min="15"></label>
+  <div style="display:flex;gap:6px;margin-top:12px">
+    <button data-act="saveCfg" class="on">SAVE</button>
+    <button data-act="clearCfg" class="warn">RESET</button>
+    <button data-act="closeCfg">CLOSE</button>
+  </div>
+</dialog>
 
-const match=l=>{const f=$('s').value.toLowerCase();return(filt==='ALL'||(filt==='ERR'?l.level==='ERR'||l.level==='DRIFT':[l.quantumId,l.edgeId,l.nodeId].includes(sel)))&&(!f||JSON.stringify(l).toLowerCase().includes(f))};
-const row=l=>`<details class="lg ${LV[l.level]||'A'}"><summary>${esc(ist(l.ts))} <b>${esc(l.level)}</b> ${[l.quantumId,l.edgeId].filter(Boolean).map(i=>'['+esc(i)+']').join(' ')} ${l.ms!=null?esc(l.ms)+'ms':''} <span>${esc(l.msg)}</span></summary><pre>${esc(j(l))}</pre></details>`;
-function logFull(){$('log').innerHTML=(paused?frozen:w.logs).filter(match).slice(-200).reverse().map(row).join('')||'<p class="pad">No events yet. Use SIMULATE or mount a live adapter.</p>'}
-function logAdd(l){if(paused||!match(l))return;const box=$('log');box.querySelector('p.pad')?.remove();box.insertAdjacentHTML('afterbegin',row(l));box.children.length>200&&box.lastElementChild.remove()}
-function setPause(v){paused=v;frozen=v?[...w.logs]:[];$('pause').textContent=v?'RESUME':'PAUSE';$('pause').classList.toggle('on',v);logFull()}
-
-function render(){due=0;const st=sys(),b=bad(),chip=(id,t,s)=>{$(id).textContent=t;$(id).className='pill '+s};
-chip('sys',(st==='B'?'FAULT':WORD[st])+(b?' '+b.id:''),st);
-const idle=w.edges.every(e=>e.status==='S');
-chip('ec',`EDGES ${idle?'--':w.edges.filter(e=>e.status==='O').length}/${w.edges.length}`,worst(w.edges));
-const par=worst(['pointer','commit','telemetry'].map(k=>w.probes[k]));
-chip('pa','PARITY: '+{S:'--',O:'OK',D:'DRIFT',B:'FAIL'}[par],par);
-const timed=w.quanta.filter(q=>q.budgetMs&&q.lastMs!=null),over=timed.filter(q=>q.lastMs>q.budgetMs).length;
-chip('bu','BUDGET: '+(!timed.length?'--':over?over+' OVER':'OK'),!timed.length?'S':over?'D':'O');
-$('md').hidden=mode==='STANDBY';chip('md',mode==='SIMULATION'?'SIM DATA':mode,mode==='LIVE'?'A':'D');
-document.querySelectorAll('[data-view],[data-loop],[data-f]').forEach(x=>{const d=x.dataset;x.classList.toggle('on',d.view===view||d.loop===loop||d.f===filt)});
-const a=document.activeElement,held=a?.classList.contains('qr')&&a.dataset.id;
-put($('tree'),tree());held&&$('tree').querySelector(`[data-id="${held}"]`)?.focus({preventScroll:true});
-const g=view==='g';$('g').style.display=g?'':'none';$('V').hidden=g;$('zm').hidden=!g;
-g?put($('gg'),graph()):put($('V'),view==='m'?matrix():probeCards());
-put($('ins'),inspect());const _pkDis=!(sel&&ent(sel));$('pk').disabled=_pkDis;if($('pkq')){$('pkq').disabled=_pkDis;$('pkq').hidden=!(window.QNativeDock&&typeof window.QNativeDock.injectRepairPacket==='function');}$('cnt').textContent=w.logs.length;
-if(filt==='SEL'&&shown!==sel){shown=sel;logFull()}}
-
-const svgEl=n=>document.createElementNS($('g').namespaceURI,n);
-function pulse(id,k){const e=byId(w.edges,id);if(!e||document.hidden||calm.matches)return;
-const isErr=k==='B',col=isErr?'#FF3D5A':`var(--${k})`,p=svgEl('path'),r=isErr?svgEl('circle'):null;
-p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');
-const beads=[0,0.035,0.07,0.105].map((off,idx)=>{const c=svgEl('circle');c.setAttribute('r',Math.max(2,(isErr?8.5:6.5)-idx*1.6));c.style.fill=col;c.style.opacity=String(1-idx*0.24);if(idx===0)c.style.filter=`drop-shadow(0 0 8px ${col})`;return{c,off}});
-if(isErr){r.setAttribute('class','te-ring');r.setAttribute('cx',e.bx);r.setAttribute('cy',e.by);r.setAttribute('r',10);$('fx').append(r)}
-$('fx').append(p,...beads.map(b=>b.c));
-const dur=isErr?780:520,len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/dur);beads.forEach(b=>{const bn=Math.max(0,n-b.off),pt=p.getPointAtLength(bn*len);b.c.setAttribute('cx',pt.x);b.c.setAttribute('cy',pt.y)});n<1?requestAnimationFrame(step):(p.remove(),beads.forEach(b=>b.c.remove()),r&&setTimeout(()=>r.remove(),1400))})(performance.now())}
-function ingest(ev={}){const t=db[ev.workspace]||db.fft,l={ts:ev.ts??Date.now(),level:String(ev.level||'INFO').toUpperCase(),loop:ev.loop,quantumId:ev.quantumId,edgeId:ev.edgeId,nodeId:ev.nodeId,ms:ev.ms,msg:ev.msg||'',payload:ev.payload};
-t.logs.push(l);t.logs.length>2000&&t.logs.splice(0,500);
-if(window.__teVNextUpdate)window.__teVNextUpdate(l);
-if(l.level==='ERR'||l.level==='DRIFT'){if(l.edgeId)pulse(l.edgeId,l.level==='ERR'?'B':'D');if(window.__teShowErr)window.__teShowErr(l);}
-if(t===w){logAdd(l);l.edgeId&&pulse(l.edgeId,LV[l.level]||'A')}paint()}
-window.__teApi={up,ingest,pulse,setMode:m=>{mode=m;paint()},clearTimers:()=>{timers.forEach(clearTimeout);timers=[]},addTimer:t=>timers.push(t),ws:()=>w};
-const note=(msg,level='INFO')=>ingest({level,msg,workspace:w.id});
-function up(kind,id,p={}){const x=byId((db[p.workspace]||db.fft)[kind],id);if(!x)return false;Object.assign(x,p,{id});p.status!=null&&(x.status=K(p.status));x.updated=ist();paint();return true}
-function setProbe(k,r={}){const p=(db[r.workspace]||db.fft).probes[k];if(!p)return false;Object.assign(p,r);r.status!=null&&(p.status=K(r.status));p.checkedAtIst=r.checkedAtIst||ist();paint();return true}
-const safe=(f,arg)=>{const fail=e=>note('Adapter error: '+(e?.message||e),'ERR');try{f(arg)?.catch?.(fail)}catch(e){fail(e)}};
-function trigger(){probeFns.length?probeFns.forEach(f=>safe(f,api.getState())):note('RUN PROBES: no live adapter mounted')}
-
-const refLine=i=>{const y=ent(i);return y?`- ${i} [${WORD[y.status]}] ${y.label||y.name}`:'- '+i};
-const evLine=l=>`${ist(l.ts)} ${l.level} ${l.quantumId||''} ${l.edgeId||''} ${l.msg}`;
-function packet(_,id){const x=id&&ent(id);if(!x)return'';const[above,cross,files]=deps(x),near=[id,...above,...cross];
-const all=new Set([...files,...near.flatMap(i=>ent(i)?.files||[])]);
-const failing=PROBES.filter(([k])=>'DB'.includes(w.probes[k].status)).map(([k])=>({probe:k,...w.probes[k]}));
-return red(`<AI_REPAIR_PACKET workspace="${w.name}" type="${TYPE[id[0]]}" id="${id}" status="${WORD[x.status]}" data="${mode}" generated="${ist()} IST">
-TITLE: ${x.label||x.name}
-CONTRACT_INVARIANT: ${x.invariant||x.desc}
-FAILURE_SIGNATURE: ${x.failureSig||'n/a'}
-UPSTREAM:
-${above.map(refLine).join('\n')||'- none'}
-CROSS_DEPENDENCIES:
-${cross.map(refLine).join('\n')||'- none'}
-TARGET_FILES: ${[...all].join(', ')||'n/a'}
-LIVE_DIFF: ${JSON.stringify(live(x))}
-FAILING_PROBES: ${JSON.stringify(failing)}
-RECENT_EVENTS:
-${w.logs.filter(l=>[l.quantumId,l.edgeId,l.nodeId].some(i=>i&&near.includes(i))).slice(-12).map(evLine).join('\n')||'- none'}
-TASK: Find the root cause of the broken interaction. Change only what is needed and keep the invariant.
-</AI_REPAIR_PACKET>`)}
-const snapshot=()=>red(`THIRD EYE SNAPSHOT | ${w.name} | ${WORD[sys()]} | mode=${mode} | ${ist()} IST
-EDGES
-${w.edges.map(e=>`${badge(e)} [${WORD[e.status]}] ${e.label}`).join('\n')}
-NODES
-${w.nodes.map(n=>`${n.id} [${WORD[n.status]}] ${n.name} ${n.version}`).join('\n')}
-QUANTA NOT NOMINAL
-${w.quanta.filter(q=>q.status!=='O').map(q=>`${q.id} [${WORD[q.status]}] ${q.lastMs??'--'}ms ${q.label}`).join('\n')||'none'}
-PROBES
-${JSON.stringify(w.probes)}
-RECENT EVENTS
-${w.logs.slice(-30).map(evLine).join('\n')||'none'}`);
-function copy(text,btn){const label=btn.textContent,done=()=>{btn.textContent='COPIED ✓';setTimeout(()=>btn.textContent=label,900)},
-fallback=()=>{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy')&&done();t.remove()};
-navigator.clipboard?navigator.clipboard.writeText(text).then(done,fallback):fallback()}
-
-// Simulation: local sample values only
-const NOM={E01:1800,E02:420,E03:610,E04:900,E05:80,E06:150,E07:2900,E08:95000,E09:4100,E10:70000};
-const okQ=(q,i)=>Object.assign(q,{status:'O',lastMs:q.budgetMs?Math.round(q.budgetMs*.6):30+i*37%240,lastError:null,lastPayload:{simulated:true},updated:ist()});
-const okE=e=>Object.assign(e,{status:'O',latencyMs:NOM[e.id],badgeText:e.id==='E04'?'Δ$0.00':'',diff:null,lastError:null,updated:ist()});
-function allOk(W){W.edges.forEach(okE);W.nodes.forEach(n=>Object.assign(n,{status:'O',version:'sim-a1b2c3',lastSeenIst:ist()}));
-const t={balance:1042.5,trades:18,netPnl:12.4,mgStep:1};
-[['pointer','Q URL matches live deployment','@41','@41','none'],['commit','HEAD, boot and manifest match','a1b2c3d','a1b2c3d','none'],['telemetry','Trade data matches HotCache',t,t,'Δ$0.00'],['latency','All budgets met','within budget','slice 12, apply 24, hot-apply 240, push 3000 ms','0 over'],['liveness','Sync fresh, ping 200','age <10m, 200','age 3m, 200','none'],['ota','Q device matches CI release','v1.0.57 · shizuku+a11y','v1.0.57 · shizuku+a11y','none']]
-.forEach(([k,summary,expected,actual,delta])=>setProbe(k,{status:'O',summary,expected,actual,delta}))}
-function reset(m='STANDBY'){timers.forEach(clearTimeout);timers=[];w=db.fft=fresh('fft');$('ws').value='fft';mode=m;sel=null;setPause(false);paint()}
-const baseline=()=>{reset('SIMULATION');w.quanta.forEach(okQ);allOk(w)};
-const SIM={reset:()=>reset(),
-nom(){reset('SIMULATION');const W=w;W.quanta.forEach((q,i)=>timers.push(setTimeout(()=>{okQ(q,i);okE(byId(W.edges,q.edge));ingest({level:'OK',loop:q.loop,quantumId:q.id,edgeId:q.edge,nodeId:q.node,ms:q.lastMs,msg:q.label,payload:{simulated:true}})},i*80)));
-timers.push(setTimeout(()=>{allOk(W);ingest({level:'OK',msg:'Nominal run complete (simulated)'})},W.quanta.length*80+100))},
-e04(){baseline();const d={expected:{netPnl:12.4,mgStep:1},actual:{netPnl:8.2,mgStep:2}};
-up('edges','E04',{status:'D',badgeText:'Δ$4.20',diff:d});up('quanta','P12',{status:'D',lastError:d});
-setProbe('telemetry',{status:'D',summary:'HotCache disagrees with /trade',...d,delta:'Δ$4.20, MG step +1'});
-ingest({level:'DRIFT',loop:'L3',quantumId:'P12',edgeId:'E04',msg:'PnL drift Δ$4.20: /trade vs HotCache',payload:d});pick('E04')},
-e03(){baseline();const d={expected:'pinned deployment @41 (live)',actual:'DevHubClient.kt points to @38'};
-up('edges','E03',{status:'B',badgeText:'PTR @38≠@41',diff:d});up('quanta','P06',{status:'B',lastError:d});['P07','P08','P09'].forEach(i=>up('quanta',i,{status:'S',lastMs:null}));
-setProbe('pointer',{status:'B',summary:'Every node is green, but the system is broken: Q calls an old deployment',...d,delta:'3 versions behind'});
-ingest({level:'ERR',loop:'L2',quantumId:'P06',edgeId:'E03',msg:'URL pointer fault: Q @38, DEV_HUB live @41',payload:d});pick('E03')},
-p19(){baseline();const d={expected:'apply <40ms: scan=3 guard=15 graph=0 write=5',actual:'186ms: scan=3 guard=15 graph=161 write=7'};
-up('quanta','P19',{status:'D',lastMs:186,lastError:d});up('quanta','P20',{status:'D',lastMs:612});up('edges','E06',{status:'D',latencyMs:612,diff:d});
-setProbe('latency',{status:'D',summary:'Server apply and UI hot-apply over budget',...d,delta:'+146ms server, +212ms UI'});
-ingest({level:'DRIFT',loop:'L4',quantumId:'P19',edgeId:'E06',ms:186,msg:'Latency spike: apply 186ms / 40ms',payload:d});pick('P19')}};
-
-const setVB=()=>$('g').setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-function zoom(k,cx,cy){const p=cx==null?{x:vb.x+vb.w/2,y:vb.y+vb.h/2}:new DOMPoint(cx,cy).matrixTransform($('g').getScreenCTM().inverse());
-k=Math.min(3000,Math.max(200,vb.w*k))/vb.w;vb={x:p.x-(p.x-vb.x)*k,y:p.y-(p.y-vb.y)*k,w:vb.w*k,h:vb.h*k};setVB()}
-function pick(id){const x=ent(id);if(!x)return;sel=id;
-if(vb.w<FIT.w){const e=id[0]==='E'?x:id[0]==='P'?byId(w.edges,x.edge):null;vb.x=(e?e.bx:x.x+x.w/2)-vb.w/2;vb.y=(e?e.by:x.y+38)-vb.h/2;setVB()}paint()}
-const input=f=>$('cfg').querySelector(`[name=${f}]`);
-const ACT={left:()=>document.body.classList.toggle('nol'),fault:()=>{const b=bad();b&&pick(b.id)},
-zin:()=>zoom(.8),zout:()=>zoom(1.25),fit:()=>{vb={...FIT};setVB()},lab:()=>$('g').classList.toggle('nolab'),
-probes:trigger,snap:t=>copy(snapshot(),t),packet:t=>copy(packet(null,sel),t),sendq:t=>{const txt=packet(null,sel);if(!txt)return;if(window.QNativeDock&&typeof window.QNativeDock.injectRepairPacket==='function'){window.QNativeDock.injectRepairPacket(txt);const lb=t.textContent;t.textContent='SENT TO Q \u2713';setTimeout(()=>t.textContent=lb,1200)}else copy(txt,t)},
-pause:()=>setPause(!paused),clr:()=>{w.logs.length=0;frozen=[];logFull()},
-cfg:()=>{const c=cfg();F.forEach(f=>input(f).value=c[f]||'');$('cfg').showModal()},
-close:()=>$('cfg').close(),
-save:()=>{const c={};F.forEach(f=>{const v=input(f).value.trim();v&&(c[f]=v)});try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){return note('Save failed: '+e.message,'ERR')}$('cfg').close();saveFns.forEach(f=>safe(f,c))},
-clear:()=>{try{localStorage.removeItem(KEY)}catch{}F.forEach(f=>input(f).value='');saveFns.forEach(f=>safe(f,{}))},
-export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([red(JSON.stringify({...api.getState(),workspace:w.name},null,1))],{type:'application/json'}));a.download=`third-eye-${w.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
-
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-id],[data-view],[data-loop],[data-f],[data-act],[data-fold]');
-if(ev.target.closest('svg')){if(drag?.moved)return;if(!t){sel=null;return paint()}}
-if(!t)return;const d=t.dataset;
-if(d.id)pick(d.id);
-if(d.view)view=d.view;
-if(d.loop){loop=d.loop;sel=null}
-if(d.f){filt=d.f;shown=sel;logFull()}
-if(d.fold)folded.delete(d.fold)||folded.add(d.fold);
-if(d.act)ACT[d.act](t);
-paint()});
-addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;const k=ev.key;
-if(k==='Enter'&&ev.target.classList.contains('qr'))return ev.target.click();
-if(ev.target.matches('input,select,textarea'))return;
-if(k==='Escape')sel=null;else if(/^[0-5]$/.test(k)){loop=+k?'L'+k:'ALL';sel=null}else if(k==='f'||k==='F')ACT.fault();else if(k==='/'){ev.preventDefault();$('q').focus()}else return;paint()});
-const svg=$('g');
-svg.addEventListener('wheel',ev=>{ev.preventDefault();zoom(Math.exp(ev.deltaY*.0015),ev.clientX,ev.clientY)},{passive:false});
-svg.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,moved:false}});
-svg.addEventListener('pointermove',ev=>{if(!drag||!ev.buttons)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<5)return;
-drag.moved=true;svg.setPointerCapture(ev.pointerId);const s=svg.getScreenCTM().a;vb.x-=dx/s;vb.y-=dy/s;drag.x=ev.clientX;drag.y=ev.clientY;setVB()});
-
-const api=window.THIRD_EYE={version:'1.0.0',
-getState:()=>({workspace:w.id,nodes:w.nodes,edges:w.edges,quanta:w.quanta,probes:w.probes,logs:w.logs,mode}),
-getConfig:cfg,
-setMode(m){if(!['STANDBY','SIMULATION','LIVE'].includes(m))return;if(m==='LIVE'&&mode==='SIMULATION')reset('LIVE');else{mode=m;paint()}},
-setWorkspace(id){if(!db[id])return false;w=db[id];sel=null;$('ws').value=id;setPause(false);paint();return true},
-updateNode:(id,p)=>up('nodes',id,p),
-updateEdge:(id,p)=>up('edges',id,p),
-updateQuantum:(id,p)=>up('quanta',id,p),
-setProbeResult:setProbe,
-ingestEvent:ingest,
-pulseEdge:(id,s)=>pulse(id,s?K(s):'A'),
-onRunProbes:f=>{probeFns.push(f)},
-onConfigSave:f=>{saveFns.push(f)},
-_triggerProbes:trigger,
-buildAiRepairPacket:packet};
-
-$('ws').innerHTML=Object.entries(WORKSPACES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
-$('ws').onchange=()=>api.setWorkspace($('ws').value);
-$('sim').onchange=()=>{const v=$('sim').value;$('sim').value='';if(!v)return;mode==='LIVE'?note('Simulation is blocked while LIVE'):SIM[v]()};
-$('loops').innerHTML=['ALL','BOOT','INIT','PARITY','HOT-APPLY','META'].map((n,i)=>`<button data-loop="${i?'L'+i:'ALL'}">${i?`L${i}<span class="x"> ${n}</span>`:n}</button>`).join('');
-$('defs').innerHTML=['S','O','D','B'].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--${k})"/></marker>`).join('');
-$('fields').innerHTML=F.map(f=>`<label>${f}<input name="${f}" autocomplete="new-password" type="${/Auth|Pat/.test(f)?'password':'text'}"></label>`).join('');
-$('q').oninput=paint;$('s').oninput=logFull;
-logFull();render();
-})();
-</script>
-<!-- ===LIVE_ADAPTER_MOUNT_START=== -->
 <script>
 (() => {
-  'use strict';
-  const TE = window.THIRD_EYE;
-  if (!TE) return;
+  const KEY = 'third_eye_v2_cfg';
+  const DEFAULTS = {
+    fbUrl: 'https://system-data-bf026-default-rtdb.asia-southeast1.firebasedatabase.app',
+    owner: '888znq',
+    pat: '',
+    probeSec: 30
+  };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>\x22\x27]/g, (c) => ({ "&": "\u0026amp;", "<": "\u0026lt;", ">": "\u0026gt;", "\x22": "\u0026quot;", "\x27": "\u0026#39;" }[c]));
+  const loadCfg = () => { try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) }; } catch { return { ...DEFAULTS }; } };
+  let CFG = loadCfg();
 
-  const DEFAULT_FB_URL = 'https://system-data-bf026-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const LS_KEY = 'third_eye_config_v1';
-  const DEFAULTS = { firebaseDbUrl: DEFAULT_FB_URL, pollIntervalSec: 30 };
-
-  let timer = null;
-  let sse = null;
-  let running = false;
-  let runtimeGhPat = '';
-  let runtimeGeminiKey = '';
-  const seenFbKeys = new Set();
-
-  const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
-  const getPat = (c) => String((c && c.githubPat) || runtimeGhPat || '').trim();
-  const ghHeaders = (c) => {
-    const h = { Accept: 'application/vnd.github+json' };
-    const pat = getPat(c);
-    if (pat) h.Authorization = 'Bearer ' + pat;
-    return h;
+  const state = {
+    bp: null,
+    bpHash: '',
+    view: 'g',
+    edgeMode: 'all',
+    sel: null,
+    probes: {},
+    ghMeta: {},
+    qDevice: null,
+    mutations: [],
+    events: [],
+    seenEvents: new Set(),
+    pos: {},
+    lastGhAt: 0,
+    sse: null,
+    flashNodes: {}
   };
 
-  function parseIstMs(str) {
-    if (!str) return NaN;
-    const m = String(str).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/);
-    return m ? Date.parse(m[1] + 'T' + m[2] + '+05:30') : NaN;
+  const FIT = { x: -490, y: -450, w: 980, h: 900 };
+  let vb = { ...FIT };
+  const setVB = () => $('g').setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+
+  function addEvent(tag, cls, msg, ts = Date.now()) {
+    const t = new Date(ts).toLocaleTimeString('en-GB', { hour12: false });
+    state.events.unshift({ ts, t, tag, cls, msg });
+    if (state.events.length > 160) state.events.length = 160;
+    renderLog();
+    if (state.view === 'e') renderOverlayView();
   }
 
-  async function timedFetch(url, opts = {}, timeoutMs = 12000) {
-    const ac = new AbortController();
-    const tid = setTimeout(() => ac.abort(), timeoutMs);
+  function setVnStage(stage, cls, badge, detail) {
+    document.querySelectorAll('#teVNextHud .vn-st').forEach((el) => {
+      el.className = 'vn-st' + (el.dataset.st === stage ? ' ' + cls : '');
+    });
+    const b = $('vnBadge');
+    b.textContent = badge;
+    b.className = 'pill ' + (cls === 'err' ? 'c-err' : cls === 'warn' ? 'c-warn' : cls === 'ai' ? 'c-ai' : cls === 'active' ? 'c-ast' : 'c-ok');
+    if (detail) $('vnDetail').textContent = detail;
+  }
+
+  function allNodes() {
+    const out = [];
+    const spines = state.bp?.spines || {
+      FIREBASE: { id: 'FIREBASE', tier: 'SPINE', stack: 'Firebase RTDB', url: CFG.fbUrl },
+      RENDER: { id: 'RENDER', tier: 'SPINE', stack: 'Render Node Host', url: 'https://fftbot-8edi.onrender.com' }
+    };
+    Object.values(spines).forEach((s) => out.push({ ...s, isSpine: true }));
+    const apps = state.bp?.apps || {};
+    Object.values(apps).forEach((a) => out.push({ ...a, isSpine: false }));
+    return out;
+  }
+
+  function nodeHealth(n) {
+    if (n.id === 'EYE') return { code: 'OK', cls: 'c-ast', col: '#00F5D4', badge: 'ALL-SEEING' };
+    const pr = state.probes[n.id];
+    if (pr && pr.ok === false) return { code: 'ERR', cls: 'c-err', col: '#FF3D5A', badge: 'HTTP FAIL' };
+    if (n.isSpine) return { code: 'OK', cls: 'c-ok', col: '#00FF85', badge: pr ? `${pr.ms}ms` : 'SPINE' };
+    const st = String(n.syncState || 'SYNCED');
+    if (n.ghNewer) return { code: 'WARN', cls: 'c-warn', col: '#F59E0B', badge: 'GH NEWER' };
+    if (/REMOTE_NEW|REMOTE_ONLY/.test(st)) return { code: 'WARN', cls: 'c-ai', col: '#A855F7', badge: st };
+    if (/AHEAD|DIRTY|LOCAL_ONLY/.test(st)) return { code: 'WARN', cls: 'c-warn', col: '#F59E0B', badge: st };
+    return { code: 'OK', cls: 'c-ok', col: '#00FF85', badge: pr && pr.ms != null ? `SYNC ${pr.ms}ms` : 'SYNCED' };
+  }
+
+  function computeLayout() {
+    const nodes = allNodes();
+    const pos = { EYE: { x: 0, y: 0, r: 34, ring: 0 } };
+    const rings = {
+      SPINE: { rad: 122, r: 22, items: [] },
+      CORE: { rad: 215, r: 21, items: [] },
+      MID: { rad: 305, r: 19, items: [] },
+      WEBAPP: { rad: 392, r: 17, items: [] }
+    };
+    for (const n of nodes) {
+      if (n.tier === 'SPINE') rings.SPINE.items.push(n);
+      else if (n.tier === 'CORE') rings.CORE.items.push(n);
+      else if (n.tier === 'TRADING' || n.tier === 'TOOLING') rings.MID.items.push(n);
+      else rings.WEBAPP.items.push(n);
+    }
+    const offsets = { SPINE: Math.PI, CORE: -Math.PI / 2, MID: -Math.PI / 4, WEBAPP: -Math.PI / 2 + 0.22 };
+    for (const [k, cfg] of Object.entries(rings)) {
+      cfg.items.sort((a, b) => a.id.localeCompare(b.id));
+      const len = cfg.items.length || 1;
+      cfg.items.forEach((n, idx) => {
+        const ang = offsets[k] + (idx * 2 * Math.PI) / len;
+        pos[n.id] = { x: Math.cos(ang) * cfg.rad, y: Math.sin(ang) * cfg.rad, r: cfg.r, ring: cfg.rad, ang };
+      });
+    }
+    state.pos = pos;
+    return nodes;
+  }
+
+  function filteredEdges() {
+    const raw = state.bp?.edges || [];
+    if (state.edgeMode === 'core') return raw.filter((e) => e.kind !== 'patch');
+    if (state.edgeMode === 'patch') return raw.filter((e) => e.kind === 'patch');
+    return raw;
+  }
+
+  function connectedSet(id) {
+    const s = new Set([id]);
+    for (const e of filteredEdges()) {
+      if (e.from === id) s.add(e.to);
+      if (e.to === id) s.add(e.from);
+    }
+    return s;
+  }
+
+  function edgePathD(a, b) {
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / dist;
+    const ny = (b.x - a.x) / dist;
+    const curve = Math.min(48, dist * 0.14);
+    return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${(mx + nx * curve).toFixed(1)} ${(my + ny * curve).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  }
+
+  function pulseEdge(from, to, color = '#00F5D4') {
+    const a = state.pos[from], b = state.pos[to];
+    if (!a || !b || document.hidden) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', edgePathD(a, b));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '3');
+    path.setAttribute('opacity', '0.85');
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('r', '4.2');
+    dot.setAttribute('fill', color);
+    dot.setAttribute('filter', 'url(#neonGlow)');
+    const fx = $('fx');
+    fx.appendChild(path);
+    fx.appendChild(dot);
+    const len = path.getTotalLength();
     const t0 = performance.now();
-    try {
-      const res = await fetch(url, { ...opts, signal: ac.signal, cache: 'no-store' });
-      const text = await res.text();
-      const ms = Math.round(performance.now() - t0);
-      let json = null;
-      try { json = JSON.parse(text); } catch {}
-      return { ok: res.ok, status: res.status, ms, text, json, error: null };
-    } catch (e) {
-      const ms = Math.round(performance.now() - t0);
-      const isCors = e && e.name === 'TypeError';
-      return {
-        ok: false, status: 0, ms, text: '', json: null,
-        error: isCors ? 'CORS blocked or network unreachable (' + url + ')' : String(e && e.message || e)
-      };
-    } finally {
-      clearTimeout(tid);
+    const dur = 680;
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const pt = path.getPointAtLength(len * p);
+      dot.setAttribute('cx', pt.x.toFixed(1));
+      dot.setAttribute('cy', pt.y.toFixed(1));
+      path.setAttribute('opacity', (0.85 * (1 - p)).toFixed(2));
+      if (p < 1) requestAnimationFrame(step);
+      else { path.remove(); dot.remove(); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function renderGalaxy() {
+    const nodes = computeLayout();
+    const edges = filteredEdges();
+    const hl = state.sel ? connectedSet(state.sel) : null;
+    const now = Date.now();
+    let html = '';
+
+    [122, 215, 305, 392].forEach((r) => {
+      html += `<circle class="orbit-ring" cx="0" cy="0" r="${r}"/>`;
+    });
+
+    for (const e of edges) {
+      const a = state.pos[e.from], b = state.pos[e.to];
+      if (!a || !b) continue;
+      const isHl = state.sel && (e.from === state.sel || e.to === state.sel);
+      const isDim = state.sel && !isHl;
+      html += `<path class="edge-path ${esc(e.kind)}${isHl ? ' hl' : ''}${isDim ? ' dim' : ''}" d="${edgePathD(a, b)}"/>`;
+    }
+
+    html += `<g class="node-g" data-id="EYE">
+      <circle cx="0" cy="0" r="46" fill="url(#eyeGlow)"/>
+      <circle cx="0" cy="0" r="32" fill="#000432" stroke="#00F5D4" stroke-width="2" filter="url(#neonGlow)"/>
+      <ellipse cx="0" cy="0" rx="18" ry="10" fill="none" stroke="#00FF85" stroke-width="1.6"/>
+      <circle cx="0" cy="0" r="5" fill="#00FF85"/>
+      <text x="0" y="23" text-anchor="middle" fill="#00F5D4" font-size="8.5" font-weight="700">${esc(CFG.owner)} 1:1</text>
+    </g>`;
+
+    nodes.forEach((n, idx) => {
+      const p = state.pos[n.id];
+      if (!p) return;
+      const h = nodeHealth(n);
+      const isSel = state.sel === n.id;
+      const isDim = hl && !hl.has(n.id);
+      const isFlashing = state.flashNodes[n.id] && state.flashNodes[n.id] > now;
+      const stroke = isFlashing ? '#00F5D4' : h.col;
+      const delay = ((idx % 7) * -0.7).toFixed(1);
+      html += `<g class="node-g${isSel ? ' sel' : ''}${isDim ? ' dim' : ''}" data-id="${esc(n.id)}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">
+        <g class="node-float" style="animation-delay:${delay}s">
+          <circle class="node-halo" r="${p.r + 7}" stroke="${stroke}"/>
+          <circle class="node-core" r="${p.r}" fill="#000432" stroke="${stroke}" filter="url(#neonGlow)"/>
+          <circle r="3.2" cx="${(p.r * 0.65).toFixed(1)}" cy="${(-p.r * 0.65).toFixed(1)}" fill="${stroke}"/>
+          <text y="3" text-anchor="middle" fill="#ffffff" font-size="${n.id.length > 7 ? 8.5 : 10}" font-weight="700">${esc(n.id)}</text>
+          <text y="${p.r + 16}" text-anchor="middle" fill="${stroke}" font-size="8.2">${esc(h.badge)}</text>
+        </g>
+      </g>`;
+    });
+
+    $('gg').innerHTML = html;
+  }
+
+  function renderTree() {
+    const q = $('qFilter').value.trim().toLowerCase();
+    const nodes = allNodes().filter((n) => {
+      if (!q) return true;
+      return n.id.toLowerCase().includes(q)
+        || String(n.stack || '').toLowerCase().includes(q)
+        || String(n.syncState || '').toLowerCase().includes(q)
+        || (n.symbols || []).some((s) => s.toLowerCase().includes(q));
+    });
+    const groups = ['SPINE', 'CORE', 'TRADING', 'TOOLING', 'WEBAPP'];
+    let html = '';
+    for (const g of groups) {
+      const list = nodes.filter((n) => n.tier === g).sort((a, b) => a.id.localeCompare(b.id));
+      if (!list.length) continue;
+      html += `<div class="grp-hdr"><span>${g}</span><span>${list.length}</span></div>`;
+      for (const n of list) {
+        const h = nodeHealth(n);
+        const sub = n.isSpine
+          ? (n.stack || 'Cloud Spine')
+          : `${n.localSha || '-'} -> ${n.remoteSha || '-'} | ${n.linesCount || 0}L`;
+        html += `<div class="app-row${state.sel === n.id ? ' sel' : ''}" data-id="${esc(n.id)}">
+          <span class="led ${h.cls}"></span>
+          <div>
+            <div class="app-name">${esc(n.id)}</div>
+            <div class="app-sub">${esc(sub)}</div>
+          </div>
+          <span class="app-tag ${h.cls}">${esc(h.badge.slice(0, 11))}</span>
+        </div>`;
+      }
+    }
+    $('tree').innerHTML = html || '<div style="padding:12px" class="c-mu m">No matching apps.</div>';
+  }
+
+  function renderInspector() {
+    const id = state.sel;
+    if (!id || id === 'EYE') {
+      const st = state.bp?.stats || {};
+      const apps = Object.values(state.bp?.apps || {});
+      const totalLines = apps.reduce((a, b) => a + (b.linesCount || 0), 0);
+      const totalFiles = apps.reduce((a, b) => a + (b.filesCount || 0), 0);
+      $('ins').innerHTML = `
+        <div class="ins-sec">
+          <div class="ins-h">ALL-SEEING WORKSPACE SUMMARY</div>
+          <div class="kv">
+            <b>Owner</b><span>${esc(CFG.owner)}</span>
+            <b>Blueprint</b><span class="c-ast">${esc(state.bpHash || 'loading')}</span>
+            <b>Synced At</b><span>${esc(state.bp?.syncedIso ? new Date(state.bp.syncedIso).toLocaleTimeString('en-GB') : '--')} (${esc(state.bp?.trigger || '-')})</span>
+            <b>Coverage</b><span>${apps.length} apps + 2 spines | ${(state.bp?.edges || []).length} edges</span>
+            <b>Codebase</b><span>${totalFiles} files | ${totalLines.toLocaleString()} lines</span>
+            <b>Dirty Apps</b><span class="${(st.dirtyApps || []).length ? 'c-warn' : 'c-ok'}">${esc((st.dirtyApps || []).join(', ') || 'none')}</span>
+            <b>Drift Apps</b><span class="${(st.driftApps || []).length ? 'c-warn' : 'c-ok'}">${esc((st.driftApps || []).join(', ') || 'none')}</span>
+          </div>
+        </div>
+        <div class="ins-sec">
+          <div class="ins-h">Q DEVICE HEARTBEAT</div>
+          <div class="kv">
+            <b>Status</b><span>${state.qDevice ? esc(`${state.qDevice.activeRepo || '-'} | v${state.qDevice.verName || state.qDevice.version || '-'}`) : 'Waiting for /q_device.json'}</span>
+            <b>Last Seen</b><span>${state.qDevice?.ts ? new Date(Number(state.qDevice.ts)).toLocaleTimeString('en-GB') : '--'}</span>
+          </div>
+        </div>
+        <div class="ins-sec c-mu m" style="font-size:10.5px">
+          Click any orbital planet to inspect its exact 1:1 files, AST symbols, SHA drift, live HTTP probe latency, and cross-repo blast radius. Keys: [F] first drift/fault, [P] probe now, [R] fit, [1-4] views.
+        </div>`;
+      return;
+    }
+    const n = allNodes().find((x) => x.id === id);
+    if (!n) return;
+    const h = nodeHealth(n);
+    const pr = state.probes[n.id];
+    const edges = state.bp?.edges || [];
+    const outLinks = [...new Set(edges.filter((e) => e.from === n.id).map((e) => e.to))];
+    const inLinks = [...new Set(edges.filter((e) => e.to === n.id).map((e) => e.from))];
+    const liveUrl = n.pagesUrl || n.renderUrl || n.url || '';
+
+    $('ins').innerHTML = `
+      <div class="ins-sec">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+          <strong class="m" style="font-size:13px">${esc(n.id)}</strong>
+          <span class="pill ${h.cls}">${esc(h.badge)}</span>
+        </div>
+        <div class="kv">
+          <b>Tier / Stack</b><span>${esc(n.tier)} | ${esc(n.stack || '-')}</span>
+          <b>Presence</b><span>${esc(n.presence || (n.isSpine ? 'CLOUD SPINE' : '-'))}</span>
+          <b>Branch</b><span>${esc(n.branch || '-')}</span>
+          <b>Local SHA</b><span>${esc(n.localSha || '-')} ${n.dirty ? `(dirty: ${n.dirty})` : ''}</span>
+          <b>Remote SHA</b><span>${esc(n.remoteSha || '-')}</span>
+          <b>Scale</b><span>${n.filesCount || 0} files | ${(n.linesCount || 0).toLocaleString()} lines</span>
+          <b>Live Probe</b><span class="${pr ? (pr.ok ? 'c-ok' : 'c-err') : 'c-mu'}">${pr ? esc(`${pr.label} (${pr.ms}ms)`) : 'pending...'}</span>
+          <b>Endpoint</b><span>${liveUrl ? `<a href="${esc(liveUrl)}" target="_blank" style="color:var(--ast)">${esc(liveUrl)}</a>` : '-'}</span>
+        </div>
+      </div>
+      <div class="ins-sec">
+        <div class="ins-h">CROSS-REPO BLAST RADIUS</div>
+        <div class="c-mu m" style="font-size:10px;margin-bottom:4px">OUTBOUND (${outLinks.length}):</div>
+        <div class="chips" style="margin-bottom:6px">${outLinks.map((x) => `<span class="chip" data-pick="${esc(x)}">${esc(x)}</span>`).join('') || '<span class="c-mu m">none</span>'}</div>
+        <div class="c-mu m" style="font-size:10px;margin-bottom:4px">INBOUND (${inLinks.length}):</div>
+        <div class="chips">${inLinks.map((x) => `<span class="chip" data-pick="${esc(x)}">${esc(x)}</span>`).join('') || '<span class="c-mu m">none</span>'}</div>
+      </div>
+      ${(n.topFiles || []).length ? `<div class="ins-sec">
+        <div class="ins-h">TOP FILES (${n.topFiles.length})</div>
+        <div class="sym-list">${n.topFiles.map((f) => `<div>${esc(f.path)} <span class="c-mu">(${f.lines}L)</span></div>`).join('')}</div>
+      </div>` : ''}
+      ${(n.symbols || []).length ? `<div class="ins-sec">
+        <div class="ins-h">AST SYMBOLS (${n.symbols.length})</div>
+        <div class="sym-list">${n.symbols.map((s) => `<div>${esc(s)}</div>`).join('')}</div>
+      </div>` : ''}`;
+  }
+
+  function renderOverlayView() {
+    const V = $('V');
+    if (state.view === 'g') { V.hidden = true; return; }
+    V.hidden = false;
+    if (state.view === 'w') {
+      const nodes = allNodes().sort((a, b) => a.tier.localeCompare(b.tier) || a.id.localeCompare(b.id));
+      V.innerHTML = `<table class="wt">
+        <thead><tr><th>APP</th><th>TIER</th><th>STACK</th><th>SYNC / DRIFT</th><th>LOCAL</th><th>REMOTE</th><th>DIRTY</th><th>LINES</th><th>EXTERNAL PROBE</th><th>LIVE</th></tr></thead>
+        <tbody>${nodes.map((n) => {
+          const h = nodeHealth(n);
+          const pr = state.probes[n.id];
+          const url = n.pagesUrl || n.renderUrl || n.url || '';
+          return `<tr data-pick="${esc(n.id)}" style="cursor:pointer">
+            <td><b>${esc(n.id)}</b></td>
+            <td>${esc(n.tier)}</td>
+            <td>${esc(n.stack || '-')}</td>
+            <td class="${h.cls}"><b>${esc(n.syncState || (n.isSpine ? 'SPINE' : '-'))}</b></td>
+            <td>${esc(n.localSha || '-')}</td>
+            <td>${esc(n.remoteSha || '-')}</td>
+            <td class="${n.dirty ? 'c-warn' : 'c-mu'}">${n.dirty || 0}</td>
+            <td>${n.linesCount || 0}</td>
+            <td class="${pr ? (pr.ok ? 'c-ok' : 'c-err') : 'c-mu'}">${pr ? esc(`${pr.label} ${pr.ms}ms`) : '--'}</td>
+            <td>${url ? `<a href="${esc(url)}" target="_blank">OPEN</a>` : '-'}</td>
+          </tr>`;
+        }).join('')}</tbody></table>`;
+    } else if (state.view === 'm') {
+      const ids = allNodes().map((n) => n.id).sort();
+      const map = new Map();
+      (state.bp?.edges || []).forEach((e) => map.set(e.from + '->' + e.to, e.kind));
+      V.innerHTML = `<table class="wt"><thead><tr><th>FROM \\ TO</th>${ids.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${ids.map((r) => `<tr><th>${esc(r)}</th>${ids.map((c) => {
+          const k = map.get(r + '->' + c);
+          if (!k) return '<td class="c-mu" style="text-align:center">.</td>';
+          const cls = k === 'rtdb' ? 'c-ast' : k === 'http' ? 'c-ai' : k === 'patch' ? 'c-ok' : 'c-warn';
+          return `<td class="${cls}" style="text-align:center;font-weight:700" title="${esc(r + ' -> ' + c + ' (' + k + ')')}">${esc(k.toUpperCase().slice(0, 3))}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>`;
+    } else if (state.view === 'e') {
+      const rows = state.mutations.slice(0, 25);
+      V.innerHTML = `<h3 class="m c-ast" style="margin-bottom:8px">WORKSPACE ARCHITECTURE MUTATION HISTORY (${rows.length})</h3>
+        <table class="wt"><thead><tr><th>TIME</th><th>TRIGGER</th><th>HASH</th><th>APPS / EDGES</th><th>DIRTY</th><th>DRIFT</th></tr></thead>
+        <tbody>${rows.map((m) => `<tr>
+          <td>${m.ts ? new Date(Number(m.ts)).toLocaleString('en-GB') : '-'}</td>
+          <td class="c-ast">${esc(m.trigger || '-')}</td>
+          <td>${esc(m.blueprintHash || '-')}</td>
+          <td>${m.totalApps || 0} / ${m.totalEdges || 0}</td>
+          <td class="c-warn">${esc((m.dirty || []).join(', ') || 'none')}</td>
+          <td class="c-warn">${esc((m.drift || []).join(', ') || 'none')}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="c-mu">No blueprint mutations recorded yet.</td></tr>'}</tbody></table>`;
     }
   }
 
-  async function hydrateConfigFromFirebase(fbOverride) {
-    const local = TE.getConfig() || {};
-    const fb = normUrl(fbOverride || local.firebaseDbUrl || DEFAULT_FB_URL);
-    const authQ = local.firebaseAuth ? '?auth=' + encodeURIComponent(local.firebaseAuth) : '';
-    const r = await timedFetch(`${fb}/third_eye_audit/config.json${authQ}`);
-    let merged = { ...DEFAULTS, ...local };
-    if (r.ok && r.json && typeof r.json === 'object') {
-      merged = { ...DEFAULTS, ...r.json, firebaseDbUrl: normUrl(r.json.firebaseDbUrl || fb) };
-      if (local.firebaseAuth && !merged.firebaseAuth) merged.firebaseAuth = local.firebaseAuth;
-      if (local.githubPat && !merged.githubPat) merged.githubPat = local.githubPat;
-      try { localStorage.setItem(LS_KEY, JSON.stringify(merged)); } catch {}
-      TE.ingestEvent({ level: 'OK', loop: 'L1', edgeId: 'E01', nodeId: 'S5', ms: r.ms, msg: `Config pulled from Firebase (${merged.githubOwner}/${merged.githubRepo})` });
+  function renderLog() {
+    $('log').innerHTML = state.events.slice(0, 80).map((e) =>
+      `<div class="ev"><span class="ev-t">${esc(e.t)}</span><span class="ev-tag ${e.cls}">[${esc(e.tag)}]</span><span>${esc(e.msg)}</span></div>`
+    ).join('') || '<div class="c-mu m">Waiting for live signals...</div>';
+  }
+
+  function renderHeader() {
+    const nodes = allNodes();
+    const errs = nodes.filter((n) => nodeHealth(n).code === 'ERR');
+    const warns = nodes.filter((n) => nodeHealth(n).code === 'WARN');
+    const dot = $('eyeDot'), pill = $('sysPill');
+    if (errs.length) {
+      dot.className = 'eye-dot err'; pill.className = 'pill c-err'; pill.textContent = `FAULT (${errs.length})`;
+    } else if (warns.length) {
+      dot.className = 'eye-dot warn'; pill.className = 'pill c-warn'; pill.textContent = `WATCHING (${warns.length} DRIFT)`;
     } else {
-      TE.ingestEvent({ level: 'DRIFT', loop: 'L1', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase config pull fallback -> localStorage' });
+      dot.className = 'eye-dot'; pill.className = 'pill c-ok'; pill.textContent = 'ALL NOMINAL 1:1';
     }
+    $('bpHash').textContent = 'BP:' + (state.bpHash || '----');
+    $('bpCount').textContent = `${Object.keys(state.bp?.apps || {}).length} APPS | ${(state.bp?.edges || []).length} EDGES`;
+    if (state.qDevice?.ts) {
+      const ageMin = Math.max(0, Math.round((Date.now() - Number(state.qDevice.ts)) / 60000));
+      const qb = $('qBeat');
+      qb.textContent = `Q:${state.qDevice.activeRepo || 'ON'} (${ageMin}m)`;
+      qb.className = 'pill ' + (ageMin <= 5 ? 'c-ok' : ageMin <= 30 ? 'c-warn' : 'c-mu');
+    }
+  }
 
-        // Reuse /splitView/keys.json in memory for GitHub rate limit & zero-token S2 Gemini 4 model liveness probe
-    const kr = await timedFetch(`${fb}/splitView/keys.json${authQ}`);
-    if (kr.ok && kr.json && typeof kr.json === 'object') {
-      runtimeGeminiKey = String(kr.json.geminiKey || kr.json.GEMINI_API_KEY || '').trim();
-      if (!merged.githubPat) {
-        runtimeGhPat = String(kr.json.ghToken || kr.json.GH_TOKEN || kr.json.githubToken || kr.json.github_token || kr.json.token || '').trim();
-      } else {
-        runtimeGhPat = merged.githubPat;
+  function renderAll() {
+    renderHeader();
+    renderTree();
+    renderGalaxy();
+    renderInspector();
+    renderOverlayView();
+  }
+
+  function applyBlueprint(bp, source) {
+    if (!bp || typeof bp !== 'object' || !bp.apps) return;
+    const prevHash = state.bpHash;
+    const prevApps = state.bp?.apps || {};
+    state.bp = bp;
+    state.bpHash = bp.blueprintHash || 'live';
+    if (prevHash && prevHash !== state.bpHash) {
+      const changedIds = [];
+      for (const [k, v] of Object.entries(bp.apps)) {
+        const o = prevApps[k];
+        if (!o || o.localSha !== v.localSha || o.remoteSha !== v.remoteSha || o.dirty !== v.dirty || o.linesCount !== v.linesCount) {
+          changedIds.push(k);
+          state.flashNodes[k] = Date.now() + 14000;
+          pulseEdge(k, 'FIREBASE', '#00F5D4');
+        }
       }
-    } else if (merged.githubPat) {
-      runtimeGhPat = merged.githubPat;
+      addEvent('SYNC 1:1', 'c-ast', `Blueprint mutated ${prevHash} -> ${state.bpHash} via ${bp.trigger || source} (${changedIds.join(', ') || 'topology'})`);
+    } else if (!prevHash) {
+      addEvent('BLUEPRINT', 'c-ok', `Loaded 1:1 workspace (${Object.keys(bp.apps).length} apps, ${(bp.edges || []).length} edges, hash=${state.bpHash})`);
     }
-    return merged;
+    renderAll();
   }
 
-  async function saveConfigToFirebase(c) {
-    const fb = normUrl((c && c.firebaseDbUrl) || DEFAULT_FB_URL);
-    const authQ = c && c.firebaseAuth ? '?auth=' + encodeURIComponent(c.firebaseAuth) : '';
-    const payload = { ...c, firebaseDbUrl: fb, updatedAt: new Date().toISOString() };
-    const r = await timedFetch(`${fb}/third_eye_audit/config.json${authQ}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    TE.ingestEvent({
-      level: r.ok ? 'OK' : 'ERR', edgeId: 'E01', nodeId: 'S5', ms: r.ms,
-      msg: r.ok ? 'Config synced to Firebase /third_eye_audit/config.json' : ('Firebase config save failed: ' + (r.error || r.status))
-    });
-  }
-
-  async function fetchClientKt(c) {
-    if (!c.githubOwner || !c.clientRepo) return null;
-    const path = 'app/src/main/java/com/q/app/DevHubClient.kt';
-    if (getPat(c)) {
-      const r = await timedFetch(`https://api.github.com/repos/${c.githubOwner}/${c.clientRepo}/contents/${path}?ref=main`, { headers: ghHeaders(c) });
-      if (r.ok && r.json && r.json.content) {
-        try { return { ok: true, ms: r.ms, text: atob(r.json.content.replace(/\s/g, '')) }; } catch {}
-      }
-    }
-    return timedFetch(`https://raw.githubusercontent.com/${c.githubOwner}/${c.clientRepo}/main/${path}`);
-  }
-
-  // --- PASSIVE VISION: Firebase RTDB Real-Time Flight Recorder (SSE) ---
-  function disconnectFirebase() {
-    if (sse) { try { sse.close(); } catch {} sse = null; }
-  }
-
-  function applyIncomingEvent(key, ev) {
-    if (!ev || typeof ev !== 'object') return;
-    if (key && seenFbKeys.has(key)) return;
-    if (key) {
-      seenFbKeys.add(key);
-      if (seenFbKeys.size > 1000) seenFbKeys.clear();
-    }
+  function handleTelemetryEvent(ev) {
+    const key = `${ev.ts || ''}|${ev.msg || ''}|${ev.quantumId || ''}`;
+    if (state.seenEvents.has(key)) return;
+    state.seenEvents.add(key);
+    const msg = String(ev.msg || '');
     const lvl = String(ev.level || 'INFO').toUpperCase();
-    const st = lvl === 'ERR' ? 'B' : lvl === 'DRIFT' ? 'D' : lvl === 'OK' ? 'O' : null;
-    TE.ingestEvent({
-      workspace: ev.workspace || 'fft',
-      ts: ev.ts || Date.now(),
-      level: lvl,
-      loop: ev.loop,
-      quantumId: ev.quantumId,
-      edgeId: ev.edgeId,
-      nodeId: ev.nodeId,
-      ms: ev.ms,
-      msg: ev.msg || 'Firebase event',
-      payload: ev.payload
-    });
-    if (ev.quantumId && (st || ev.ms != null)) {
-      const patch = {};
-      if (st) patch.status = st;
-      if (ev.ms != null) patch.lastMs = Number(ev.ms);
-      if (ev.payload != null) patch.lastPayload = ev.payload;
-      if (lvl === 'ERR' || lvl === 'DRIFT') patch.lastError = ev.payload || ev.msg;
-      TE.updateQuantum(ev.quantumId, patch);
+    const repo = ev.repo || 'FFTBOT';
+    const cls = lvl === 'ERR' ? 'c-err' : lvl === 'DRIFT' ? 'c-warn' : 'c-ok';
+    addEvent(ev.quantumId || repo, cls, msg, Number(ev.ts || Date.now()));
+
+    if (/AST|Slice|P15/i.test(msg) || ev.quantumId === 'P15') {
+      setVnStage('ast', 'active', 'AST SLICE', msg);
+      pulseEdge('Q', repo, '#00F5D4');
+    } else if (/Patch generated|Sent to (?:Gemini|Claude)|Captured patch/i.test(msg)) {
+      setVnStage('ai', 'ai', 'AI ONE-SHOT', msg);
+      pulseEdge('Q', repo, '#A855F7');
+    } else if (/vNext preflight.*FAIL|GATE BLOCKED|PULL FORBIDDEN/i.test(msg)) {
+      setVnStage('pre', 'err', 'GATE BLOCKED', msg);
+      pulseEdge('Q', repo, '#FF3D5A');
+    } else if (/vNext preflight.*PASS/i.test(msg)) {
+      setVnStage('pre', 'ok', 'PREFLIGHT PASS', msg);
+      pulseEdge('Q', repo, '#00FF85');
+    } else if (/Self-repair|CIRCUIT BREAKER/i.test(msg) || (lvl === 'DRIFT' && ev.quantumId === 'P17')) {
+      const isTrip = /BREAKER/i.test(msg);
+      setVnStage('heal', isTrip ? 'err' : 'warn', isTrip ? 'BREAKER TRIP' : 'SELF-HEAL', msg);
+      pulseEdge('Q', repo, isTrip ? '#FF3D5A' : '#F59E0B');
+    } else if (/Atomic GitHub commit|VERIFIED LIVE|HOT-APPLY|P20|P21/i.test(msg)) {
+      setVnStage('live', 'ok', 'ATOMIC LIVE', msg);
+      pulseEdge('Q', repo, '#00FF85');
+      pulseEdge(repo, 'FIREBASE', '#00F5D4');
+    } else if (/DEV_HUB|Direct \/trade/i.test(msg)) {
+      pulseEdge('FFTBOT', 'RENDER', '#A855F7');
+      pulseEdge('DEV_HUB', 'FIREBASE', '#00FF85');
     }
-    if (ev.edgeId && (st || ev.ms != null)) {
-      const ep = {};
-      if (st) ep.status = st;
-      if (ev.ms != null) ep.latencyMs = Number(ev.ms);
-      if (lvl === 'ERR' || lvl === 'DRIFT') ep.lastError = ev.payload || ev.msg;
-      TE.updateEdge(ev.edgeId, ep);
-    }
-    if (ev.nodeId && st) TE.updateNode(ev.nodeId, { status: st });
   }
 
-  function connectFirebase(c) {
-    disconnectFirebase();
-    const fb = normUrl((c && c.firebaseDbUrl) || DEFAULT_FB_URL);
-    if (!fb) return;
-    const authQ = c && c.firebaseAuth ? '&auth=' + encodeURIComponent(c.firebaseAuth) : '';
-    const url = `${fb}/third_eye_audit/fft/events.json?orderBy=%22$key%22&limitToLast=40${authQ}`;
+  async function probeUrl(id, url) {
+    const t0 = performance.now();
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 5000);
     try {
-      sse = new EventSource(url);
-      const handleMsg = (raw) => {
+      const r = await fetch(url, { method: 'GET', cache: 'no-store', signal: ac.signal });
+      clearTimeout(tm);
+      state.probes[id] = { ok: r.ok, ms: Math.round(performance.now() - t0), label: `HTTP ${r.status}` };
+      return;
+    } catch {
+      clearTimeout(tm);
+    }
+    const t1 = performance.now();
+    const ac2 = new AbortController();
+    const tm2 = setTimeout(() => ac2.abort(), 5000);
+    try {
+      await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ac2.signal });
+      clearTimeout(tm2);
+      state.probes[id] = { ok: true, ms: Math.round(performance.now() - t1), label: 'LIVE' };
+    } catch {
+      clearTimeout(tm2);
+      state.probes[id] = { ok: false, ms: Math.round(performance.now() - t1), label: 'OFFLINE' };
+      addEvent('WATCHTOWER', 'c-err', `External probe FAILED for ${id} (${url})`);
+    }
+  }
+
+  async function runWatchtower(forceGh = false) {
+    const fb = CFG.fbUrl.replace(/\/+$/, '');
+    try {
+      const r = await fetch(fb + '/third_eye_audit/workspace_blueprint.json');
+      if (r.ok) applyBlueprint(await r.json(), 'poll');
+    } catch {}
+
+    try {
+      const rq = await fetch(fb + '/third_eye_audit/q_device.json');
+      if (rq.ok) state.qDevice = await rq.json();
+    } catch {}
+
+    try {
+      const rm = await fetch(fb + '/third_eye_audit/blueprint_events.json?orderBy=%22$key%22&limitToLast=20');
+      if (rm.ok) {
+        const jm = await rm.json();
+        if (jm && typeof jm === 'object') {
+          state.mutations = Object.values(jm).sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+        }
+      }
+    } catch {}
+
+    try {
+      const re = await fetch(fb + '/third_eye_audit/fft/events.json?orderBy=%22$key%22&limitToLast=25');
+      if (re.ok) {
+        const je = await re.json();
+        if (je && typeof je === 'object') {
+          Object.values(je).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0)).forEach(handleTelemetryEvent);
+        }
+      }
+    } catch {}
+
+    // External GitHub auto-discovery (respects rate limits: every 90s unless forced)
+    if (forceGh || Date.now() - state.lastGhAt > 90000) {
+      state.lastGhAt = Date.now();
+      try {
+        const hdrs = { Accept: 'application/vnd.github+json' };
+        if (CFG.pat) hdrs.Authorization = 'Bearer ' + CFG.pat;
+        const rg = await fetch(`https://api.github.com/users/${encodeURIComponent(CFG.owner)}/repos?per_page=100&sort=updated`, { headers: hdrs });
+        if (rg.ok) {
+          const repos = await rg.json();
+          if (state.bp && state.bp.apps) {
+            for (const x of repos) {
+              const cur = state.bp.apps[x.name];
+              if (!cur) {
+                state.bp.apps[x.name] = {
+                  id: x.name, tier: 'WEBAPP', stack: 'GitHub Discovered', presence: 'REMOTE_ONLY',
+                  branch: x.default_branch || 'main', syncState: 'REMOTE_NEW',
+                  pagesUrl: x.has_pages ? `https://${CFG.owner}.github.io/${x.name}/` : '',
+                  pushedAt: x.pushed_at, filesCount: 0, linesCount: 0, symbols: [], topFiles: []
+                };
+                addEvent('DISCOVERY', 'c-ai', `Detected new GitHub repo externally: ${x.name}`);
+              } else if (x.pushed_at && cur.pushedAt && Date.parse(x.pushed_at) > Date.parse(cur.pushedAt) + 5000) {
+                cur.ghNewer = true;
+              }
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const targets = [];
+    targets.push(['RENDER', 'https://fftbot-8edi.onrender.com/ping']);
+    targets.push(['FIREBASE', fb + '/third_eye_audit/workspace_blueprint/blueprintHash.json']);
+    for (const a of Object.values(state.bp?.apps || {})) {
+      if (a.pagesUrl) targets.push([a.id, a.pagesUrl]);
+    }
+    await Promise.all(targets.map(([id, u]) => probeUrl(id, u)));
+    renderAll();
+  }
+
+  function connectBlueprintStream() {
+    if (state.sse) { try { state.sse.close(); } catch {} state.sse = null; }
+    const fb = CFG.fbUrl.replace(/\/+$/, '');
+    try {
+      const es = new EventSource(fb + '/third_eye_audit/workspace_blueprint.json');
+      es.addEventListener('put', (e) => {
         try {
-          const msg = JSON.parse(raw.data);
-          if (!msg || msg.data == null) return;
-          if (msg.path === '/' && typeof msg.data === 'object') {
-            Object.entries(msg.data).forEach(([k, v]) => applyIncomingEvent(k, v));
-          } else {
-            const k = String(msg.path || '').replace(/^\/+/, '');
-            applyIncomingEvent(k, msg.data);
+          const pkt = JSON.parse(e.data);
+          if (pkt.path === '/' && pkt.data) applyBlueprint(pkt.data, 'SSE');
+          else if (pkt.path && pkt.path.startsWith('/apps/') && state.bp?.apps && pkt.data) {
+            const name = pkt.path.split('/')[2];
+            if (name) {
+              state.bp.apps[name] = { ...(state.bp.apps[name] || {}), ...pkt.data };
+              state.bpHash = pkt.data.remoteSha || pkt.data.localSha || state.bpHash;
+              state.flashNodes[name] = Date.now() + 14000;
+              pulseEdge('Q', name, '#00FF85');
+              pulseEdge(name, 'FIREBASE', '#00F5D4');
+              addEvent('PHONE SYNC', 'c-ok', `1:1 live app update from Q -> ${name} (${pkt.data.remoteSha || pkt.data.localSha || 'updated'})`);
+              renderAll();
+            }
           }
         } catch {}
+      });
+      es.addEventListener('patch', (e) => {
+        try {
+          const pkt = JSON.parse(e.data);
+          if (pkt.path === '/' && pkt.data && state.bp) applyBlueprint({ ...state.bp, ...pkt.data }, 'SSE-patch');
+        } catch {}
+      });
+      state.sse = es;
+    } catch {}
+  }
+
+  function runSimVNext() {
+    const target = state.bp?.apps?.OFF ? 'OFF' : (Object.keys(state.bp?.apps || {})[0] || 'THIRD_EYE');
+    const steps = [
+      [0, () => { setVnStage('ast', 'active', 'AST SLICE 11ms', `Surgical RAM slice on ${target} (0 PULL)`); pulseEdge('Q', target, '#00F5D4'); }],
+      [950, () => { setVnStage('ai', 'ai', 'AI ONE-SHOT', `Generating exact OLD/NEW patch for ${target}`); pulseEdge('Q', target, '#A855F7'); }],
+      [1900, () => { setVnStage('pre', 'err', 'GATE BLOCKED', `SYNTAX_GUARD blocked broken hunk (0-byte mutation)`); pulseEdge('Q', target, '#FF3D5A'); }],
+      [2950, () => { setVnStage('heal', 'warn', 'SELF-HEAL 1/3', `Sent ground-truth sliceAroundFail -> auto-regenerating`); pulseEdge('Q', target, '#F59E0B'); }],
+      [4000, () => { setVnStage('pre', 'ok', 'PREFLIGHT PASS', `Syntax + boundary gates passed (0-PULL)`); pulseEdge('Q', target, '#00FF85'); }],
+      [4900, () => { setVnStage('live', 'ok', 'ATOMIC LIVE', `Committed ${target} + 1:1 blueprint synced to THIRD_EYE`); pulseEdge('Q', target, '#00FF85'); pulseEdge(target, 'FIREBASE', '#00F5D4'); }]
+    ];
+    steps.forEach(([ms, fn]) => setTimeout(fn, ms));
+    addEvent('SIM vNext', 'c-ast', `Triggered 5-stage hardcore one-shot simulation targeting ${target}`);
+  }
+
+  function pick(id) {
+    state.sel = id;
+    document.body.classList.remove('show-l');
+    renderTree();
+    renderGalaxy();
+    renderInspector();
+  }
+
+  function copyText(txt, btn) {
+    const orig = btn ? btn.textContent : '';
+    const done = () => { if (btn) { btn.textContent = 'COPIED'; setTimeout(() => { btn.textContent = orig; }, 900); } };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(done);
+    else done();
+  }
+
+  function buildAuditPacket() {
+    const n = state.sel ? allNodes().find((x) => x.id === state.sel) : null;
+    if (!n) return JSON.stringify({ owner: CFG.owner, blueprintHash: state.bpHash, stats: state.bp?.stats, probes: state.probes }, null, 2);
+    return JSON.stringify({
+      target: n.id, tier: n.tier, stack: n.stack, syncState: n.syncState,
+      localSha: n.localSha, remoteSha: n.remoteSha, dirty: n.dirty,
+      probe: state.probes[n.id] || null, rtdbPaths: n.rtdbPaths, topFiles: n.topFiles, symbols: n.symbols
+    }, null, 2);
+  }
+
+  // Pan & Zoom SVG
+  let drag = null;
+  const svg = $('g');
+  svg.addEventListener('pointerdown', (e) => {
+    const ng = e.target.closest('.node-g');
+    if (ng) { pick(ng.dataset.id); return; }
+    drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const rect = svg.getBoundingClientRect();
+    vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
+    vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
+    setVB();
+  });
+  svg.addEventListener('pointerup', () => { drag = null; });
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const k = e.deltaY > 0 ? 1.12 : 0.89;
+    const nw = Math.max(260, Math.min(2200, vb.w * k));
+    const nh = Math.max(240, Math.min(2000, vb.h * k));
+    vb.x += (vb.w - nw) / 2;
+    vb.y += (vb.h - nh) / 2;
+    vb.w = nw; vb.h = nh;
+    setVB();
+  }, { passive: false });
+
+  // Global Click Router
+  document.addEventListener('click', (e) => {
+    const pickEl = e.target.closest('[data-pick]');
+    if (pickEl) { pick(pickEl.dataset.pick); return; }
+    const row = e.target.closest('.app-row');
+    if (row) { pick(row.dataset.id); return; }
+    const tab = e.target.closest('#tabs button');
+    if (tab) {
+      state.view = tab.dataset.view;
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === tab));
+      renderOverlayView();
+      return;
+    }
+    const ef = e.target.closest('#edgeFilter button');
+    if (ef) {
+      state.edgeMode = ef.dataset.edge;
+      document.querySelectorAll('#edgeFilter button').forEach((b) => b.classList.toggle('on', b === ef));
+      renderGalaxy();
+      return;
+    }
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'zin') { vb.x += vb.w * 0.1; vb.y += vb.h * 0.1; vb.w *= 0.8; vb.h *= 0.8; setVB(); }
+    else if (act === 'zout') { vb.x -= vb.w * 0.125; vb.y -= vb.h * 0.125; vb.w *= 1.25; vb.h *= 1.25; setVB(); }
+    else if (act === 'fit') { vb = { ...FIT }; setVB(); }
+    else if (act === 'clearSel') { pick(null); }
+    else if (act === 'probe') { addEvent('WATCHTOWER', 'c-ast', 'Manual external probe sweep started...'); runWatchtower(true); }
+    else if (act === 'simVnext') { runSimVNext(); }
+    else if (act === 'copyWatch') { copyText('node C:\\Users\\Home\\repos\\THIRD_EYE\\sync_workspace.mjs --watch', btn); }
+    else if (act === 'copyPacket') { copyText(buildAuditPacket(), btn); }
+    else if (act === 'openLive') {
+      const n = allNodes().find((x) => x.id === state.sel);
+      const u = n && (n.pagesUrl || n.renderUrl || n.url);
+      if (u) window.open(u, '_blank');
+    }
+    else if (act === 'firstDrift') {
+      const bad = allNodes().find((n) => nodeHealth(n).code !== 'OK');
+      if (bad) pick(bad.id);
+    }
+    else if (act === 'toggleL') { document.body.classList.toggle('show-l'); document.body.classList.remove('show-r'); }
+    else if (act === 'toggleR') { document.body.classList.toggle('show-r'); document.body.classList.remove('show-l'); }
+    else if (act === 'vault') {
+      $('cfgFb').value = CFG.fbUrl; $('cfgOwner').value = CFG.owner; $('cfgPat').value = CFG.pat; $('cfgSec').value = CFG.probeSec;
+      $('cfg').showModal();
+    }
+    else if (act === 'saveCfg') {
+      CFG = {
+        fbUrl: $('cfgFb').value.trim() || DEFAULTS.fbUrl,
+        owner: $('cfgOwner').value.trim() || DEFAULTS.owner,
+        pat: $('cfgPat').value.trim(),
+        probeSec: Math.max(15, Number($('cfgSec').value) || 30)
       };
-      sse.addEventListener('put', handleMsg);
-      sse.addEventListener('patch', handleMsg);
-      sse.onopen = () => TE.ingestEvent({ level: 'OK', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase RTDB flight recorder connected (SSE)' });
-      sse.onerror = () => TE.ingestEvent({ level: 'DRIFT', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE reconnecting...' });
-    } catch (e) {
-      TE.ingestEvent({ level: 'ERR', edgeId: 'E01', nodeId: 'S5', msg: 'Firebase SSE init error: ' + e.message });
+      localStorage.setItem(KEY, JSON.stringify(CFG));
+      $('cfg').close();
+      connectBlueprintStream();
+      runWatchtower(true);
     }
-  }
-
-  // --- ACTIVE VISION: 5 Independent Browser-Side Edge Probes ---
-  async function runAllProbes() {
-    if (running) return;
-    let c = TE.getConfig();
-    if (!c || (!c.renderUrl && !c.devHubUrl && !c.githubOwner)) {
-      c = await hydrateConfigFromFirebase();
+    else if (act === 'clearCfg') {
+      localStorage.removeItem(KEY); CFG = { ...DEFAULTS }; $('cfg').close();
+      connectBlueprintStream(); runWatchtower(true);
     }
-    const renderUrl = normUrl(c.renderUrl);
-    const devHubUrl = normUrl(c.devHubUrl);
-    const owner = String(c.githubOwner || '').trim();
-    const repo = String(c.githubRepo || '').trim();
-    const clientRepo = String(c.clientRepo || '').trim();
-    if (!renderUrl && !devHubUrl && !owner) return;
-
-    running = true;
-    TE.setMode('LIVE');
-    TE.ingestEvent({ level: 'INFO', msg: 'Running 5 active Ackoff edge probes...' });
-
-    try {
-      const fbUrl = normUrl(c.firebaseDbUrl || DEFAULT_FB_URL);
-      const fbAuthQ = c.firebaseAuth ? '?auth=' + encodeURIComponent(c.firebaseAuth) : '';
-      const [
-        rPing, rStatus, rTrade, rDevState,
-        hHealth, hHot, hMap, hSlice,
-        gBotCommit, gClientCommit, gClientKt, gApiMeta,
-        qDevice, qRelease
-      ] = await Promise.all([
-        renderUrl ? timedFetch(renderUrl + '/ping') : null,
-        renderUrl ? timedFetch(renderUrl + '/status') : null,
-        renderUrl ? timedFetch(renderUrl + '/trade') : null,
-        renderUrl ? timedFetch(renderUrl + '/dev/api/state', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
-        }) : null,
-        devHubUrl ? timedFetch(devHubUrl + '?action=health') : null,
-        devHubUrl ? timedFetch(devHubUrl + '?action=hotcache&scope=today&refresh=0') : null,
-        devHubUrl && repo ? timedFetch(`${devHubUrl}?action=map&repo=${encodeURIComponent(repo)}`) : null,
-        devHubUrl && repo ? timedFetch(`${devHubUrl}?action=slice&repo=${encodeURIComponent(repo)}&specs=server.js:1-2&live=0&format=raw`) : null,
-        owner && repo ? timedFetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers: ghHeaders(c) }) : null,
-        owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/commits/main`, { headers: ghHeaders(c) }) : null,
-        fetchClientKt(c),
-        runtimeGeminiKey ? timedFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen?key=' + encodeURIComponent(runtimeGeminiKey)) : null,
-        fbUrl ? timedFetch(`${fbUrl}/third_eye_audit/q_device.json${fbAuthQ}`) : null,
-        owner && clientRepo ? timedFetch(`https://api.github.com/repos/${owner}/${clientRepo}/releases/latest`, { headers: ghHeaders(c) }) : null
-      ]);
-
-            // 0. DIRECT GEMINI 4 API PLANE (S2 / E05 — zero-token model metadata probe)
-      if (gApiMeta) {
-        const gOk = !!(gApiMeta.ok && gApiMeta.json && gApiMeta.json.name);
-        TE.updateNode('S2', {
-          status: gOk ? 'O' : 'B',
-          version: gOk ? 'g4-live + hydrogen' : ('API ' + (gApiMeta.status || 'ERR')),
-          meta: { voiceModel: 'gemini-4-live', coderModel: 'gemini-4-hydrogen', fallback: '3.5/3.1-flash-lite', probeMs: gApiMeta.ms, err: gOk ? null : (gApiMeta.error || ('HTTP ' + gApiMeta.status)) }
-        });
-        TE.updateEdge('E05', {
-          status: gOk ? 'O' : 'B',
-          latencyMs: gApiMeta.ms,
-          badgeText: gOk ? ('g4 ' + gApiMeta.ms + 'ms') : ('API ' + (gApiMeta.status || 'ERR')),
-          diff: gOk ? null : { expected: 'HTTP 200 models/gemini-4-hydrogen', actual: gApiMeta.error || ('HTTP ' + gApiMeta.status) }
-        });
-        TE.updateQuantum('P09', { status: gOk ? 'O' : 'B', lastMs: gApiMeta.ms, lastError: gOk ? null : (gApiMeta.error || ('HTTP ' + gApiMeta.status)) });
-      }
-
-      // 1. POINTER PARITY
-      const qSha = gClientCommit?.json?.sha ? gClientCommit.json.sha.slice(0, 7) : '';
-      const qDevHubMatch = gClientKt?.ok ? gClientKt.text.match(/DEV_HUB_URL\s*=\s*"([^"]+)"/) : null;
-      const qRenderMatch = gClientKt?.ok ? gClientKt.text.match(/FFTBOT_RENDER_URL\s*=\s*"([^"]+)"/) : null;
-      const qDevHubUrl = qDevHubMatch ? normUrl(qDevHubMatch[1]) : null;
-      const qRenderUrl = qRenderMatch ? normUrl(qRenderMatch[1]) : null;
-
-      const hubVer = hHealth?.json?.version || '';
-      const hubDay = hHealth?.json?.day_mode || '';
-      const sliceOk = !!(hSlice?.ok && /^====\s*SLICE:/m.test(hSlice.text));
-      const urlMatch = !!(qDevHubUrl && devHubUrl && qDevHubUrl === devHubUrl);
-      const renderPtrOk = !qRenderUrl || !renderUrl || qRenderUrl === renderUrl;
-
-      TE.updateNode('S1', {
-        status: gClientKt?.ok ? (urlMatch && renderPtrOk ? 'O' : 'B') : 'S',
-        version: qSha ? 'main@' + qSha : 'Q APK',
-        meta: { devHubUrl: qDevHubUrl, renderUrl: qRenderUrl }
-      });
-      TE.updateNode('S4', {
-        status: hHealth?.ok && hHealth.json?.ok ? (sliceOk ? 'O' : 'D') : 'B',
-        version: hubVer || 'GAS ERR',
-        lastSeenIst: hHealth?.json?.time_ist || '',
-        meta: hHealth?.json || { error: hHealth?.error }
-      });
-
-      if (devHubUrl) {
-        const ptrOk = hHealth?.ok && urlMatch && sliceOk && hubDay === 'UTC_DAY';
-        const ptrSt = (!hHealth?.ok || !urlMatch) ? 'B' : (!sliceOk || hubDay !== 'UTC_DAY') ? 'D' : 'O';
-        const ptrDiff = ptrOk ? null : {
-          expected: { devHubUrl, version: 'DEV_HUB_v4.1_2REPO', day_mode: 'UTC_DAY', specsSlice: true },
-          actual: { qDevHubUrl, version: hubVer, day_mode: hubDay, specsSlice: sliceOk, err: hHealth?.error || gClientKt?.error }
-        };
-        TE.updateEdge('E03', {
-          status: ptrSt,
-          latencyMs: hHealth?.ms ?? null,
-          badgeText: ptrOk ? 'v4.1 OK' : (!urlMatch ? 'PTR DRIFT' : !sliceOk ? 'NO SPECS' : 'HUB ERR'),
-          diff: ptrDiff
-        });
-        TE.updateQuantum('P06', { status: urlMatch ? 'O' : 'B', lastMs: hHealth?.ms ?? null, lastError: ptrDiff });
-        TE.updateQuantum('P07', { status: hHealth?.ok ? 'O' : 'B', lastMs: hHealth?.ms ?? null });
-        TE.updateQuantum('P22', { status: sliceOk ? 'O' : 'D', lastMs: hSlice?.ms ?? null, lastError: sliceOk ? null : hSlice?.text?.slice(0, 140) });
-        TE.setProbeResult('pointer', {
-          status: ptrSt,
-          summary: ptrOk ? `Q DevHubClient.kt matches ${hubVer} (${hubDay}) with specs= slice OK` : 'Pointer or DEV_HUB v4.1 contract mismatch',
-          expected: { urlTail: devHubUrl.slice(-13), version: 'v4.1', day_mode: 'UTC_DAY', specsSlice: true },
-          actual: { urlTail: qDevHubUrl ? qDevHubUrl.slice(-13) : 'unread', version: hubVer || 'err', day_mode: hubDay || 'none', specsSlice: sliceOk },
-          delta: ptrOk ? 'none' : (!urlMatch ? 'URL pointer mismatch' : !sliceOk ? 'specs= MISSING_PATH' : 'version/day_mode drift')
-        });
-        TE.ingestEvent({
-          level: ptrSt === 'O' ? 'OK' : ptrSt === 'D' ? 'DRIFT' : 'ERR',
-          loop: 'L2', quantumId: 'P06', edgeId: 'E03', nodeId: 'S4', ms: hHealth?.ms,
-          msg: ptrOk ? `Pointer parity OK (${hubVer}, specs=OK)` : 'Pointer/Contract fault on E03',
-          payload: ptrDiff || { hubVer, hubDay, sliceOk }
-        });
-      }
-
-      // 2. COMMIT & MIRROR PARITY
-      const ghSha = gBotCommit?.json?.sha ? gBotCommit.json.sha.slice(0, 7) : '';
-      const rState = rDevState?.ok ? rDevState.json : null;
-      const rSha = rState?.commit ? String(rState.commit).slice(0, 7) : '';
-      const rBoot = rState?.boot || rStatus?.json?.bridge?.bootId || '';
-      const ghHydrated = !!(rState?.gh?.configured && rState?.gh?.hasToken);
-      const mapFiles = Array.isArray(hMap?.json?.files) ? hMap.json.files : [];
-      const mapCount = mapFiles.length;
-
-      TE.updateNode('S5', {
-        status: gBotCommit?.ok ? 'O' : 'D',
-        version: ghSha ? 'HEAD@' + ghSha : 'GH ERR',
-        meta: { head: ghSha, qHead: qSha, commitMsg: gBotCommit?.json?.commit?.message?.split('\n')[0] }
-      });
-
-      if (rState) {
-        TE.updateEdge('E01', { status: ghHydrated ? 'O' : 'B', badgeText: ghHydrated ? 'KEYS OK' : 'NO GH KEY', diff: ghHydrated ? null : { expected: 'gh.configured=true', actual: rState.gh } });
-        TE.updateQuantum('P02', { status: ghHydrated ? 'O' : 'B', lastPayload: rState.gh });
-        TE.updateEdge('E07', { status: (ghHydrated && rState.autoPush) ? 'O' : 'D', badgeText: rState.autoPush ? 'PUSH ON' : 'PUSH OFF' });
-        TE.updateQuantum('P21', { status: ghHydrated ? 'O' : 'B', lastPayload: { autoPush: rState.autoPush, repo: rState.gh?.repo } });
-      } else if (rDevState) {
-        TE.updateEdge('E01', { status: 'D', badgeText: 'CORS/ERR', lastError: rDevState.error || ('HTTP ' + rDevState.status) });
-      }
-
-      const shaMatch = !!(ghSha && rSha && ghSha === rSha);
-      const mirrorOk = mapCount > 0;
-      const commitSt = (!ghSha || (!rState && !rStatus?.ok)) ? 'B' : (shaMatch && mirrorOk && ghHydrated) ? 'O' : 'D';
-
-      TE.updateEdge('E08', {
-        status: !rState ? 'D' : (shaMatch ? 'O' : 'D'),
-        badgeText: shaMatch ? rSha : (rSha && ghSha ? `${rSha}≠${ghSha}` : 'NO STATE'),
-        diff: shaMatch ? null : { expected: ghSha || 'GitHub HEAD', actual: rSha || rDevState?.error || ('HTTP ' + rDevState?.status) }
-      });
-      TE.updateEdge('E09', {
-        status: mirrorOk ? 'O' : 'B',
-        latencyMs: hMap?.ms ?? null,
-        badgeText: mirrorOk ? `${mapCount} files` : 'EMPTY MAP',
-        diff: mirrorOk ? null : { expected: 'files > 0', actual: hMap?.json || hMap?.error }
-      });
-      TE.updateQuantum('P23', { status: shaMatch ? 'O' : 'D', lastPayload: { ghSha, rSha, boot: rBoot } });
-      TE.setProbeResult('commit', {
-        status: commitSt,
-        summary: shaMatch && mirrorOk ? `GitHub ${ghSha}, Render ${rSha} (boot ${rBoot}), DEV_HUB ${mapCount} files aligned` : 'Commit SHA, Firebase keys, or CORS state mismatch',
-        expected: { githubHead: ghSha || '?', ghHydrated: true, manifestFiles: '>0' },
-        actual: { renderCommit: rSha || (rDevState?.error ? 'CORS/403' : '?'), ghHydrated, manifestFiles: mapCount },
-        delta: shaMatch ? (mirrorOk ? 'none' : 'empty manifest') : (rState ? `${rSha} vs ${ghSha}` : (rDevState?.error || 'HTTP ' + rDevState?.status))
-      });
-
-      // 3. TELEMETRY TRUTH PARITY
-      const rt = rTrade?.ok ? rTrade.json : null;
-      const ht = hHot?.ok ? hHot.json : null;
-      const rBal = rt && rt.bal != null ? Number(rt.bal) : null;
-      const rTrades = rt?.sessions?.count ?? (Array.isArray(rt?.trades) ? rt.trades.filter(t => t.status === 'WON' || t.status === 'LOST').length : null);
-      const rPnl = rt?.sessions?.total != null ? Number(rt.sessions.total) : null;
-      const rMg = rt?.mg?.step != null ? Number(rt.mg.step) : 0;
-
-      const hBal = ht?.today_summary?.balance != null ? Number(ht.today_summary.balance) : (ht?.live_state?.balance != null ? Number(ht.live_state.balance) : null);
-      const hTrades = ht?.today_summary?.trades != null ? Number(ht.today_summary.trades) : null;
-      const hPnl = ht?.today_summary?.net_pnl != null ? Number(ht.today_summary.net_pnl) : null;
-      const hMg = ht?.live_state?.mg_step != null ? Number(ht.live_state.mg_step) : 0;
-
-      TE.updateEdge('E02', {
-        status: rBal != null ? 'O' : (rt ? 'B' : 'D'),
-        badgeText: rBal != null ? '$' + rBal.toFixed(2) : (rTrade?.error ? 'CORS/ERR' : 'BAL NULL')
-      });
-      TE.updateQuantum('P03', { status: rBal != null ? 'O' : 'B', lastPayload: { bal: rBal, auto: rt?.auto } });
-      TE.updateQuantum('P11', { status: rt ? (rTrade.ms <= 450 ? 'O' : 'D') : 'B', lastMs: rTrade?.ms ?? null, lastError: rt ? null : rTrade?.error });
-
-      if (rt && ht) {
-        const pnlDelta = (rPnl != null && hPnl != null) ? Math.abs(rPnl - hPnl) : 999;
-        const trDelta = (rTrades != null && hTrades != null) ? Math.abs(rTrades - hTrades) : 999;
-        const mgDelta = Math.abs(rMg - hMg);
-        const exact = pnlDelta <= 0.02 && trDelta === 0 && mgDelta === 0;
-        const syncAgeMin = (Date.now() - parseIstMs(ht.last_sync_ist)) / 60000;
-        const telSt = exact ? 'O' : (trDelta <= 2 && syncAgeMin < 6) ? 'D' : 'B';
-        const exp = { balance: rBal, trades: rTrades, netPnl: rPnl, mgStep: rMg };
-        const act = { balance: hBal, trades: hTrades, netPnl: hPnl, mgStep: hMg };
-        const deltaStr = `Δ$${pnlDelta.toFixed(2)} | Δtrades:${trDelta} | ΔMG:${mgDelta}`;
-
-        TE.updateEdge('E04', { status: telSt, latencyMs: hHot.ms, badgeText: 'Δ$' + pnlDelta.toFixed(2), diff: exact ? null : { expected: exp, actual: act } });
-        TE.updateQuantum('P12', { status: telSt, lastMs: hHot.ms, lastPayload: act, lastError: exact ? null : { delta: deltaStr } });
-        TE.updateQuantum('P13', { status: ht.day_mode === 'UTC_DAY' ? 'O' : 'D', lastPayload: { day_mode: ht.day_mode, date: ht.date_ist } });
-        TE.setProbeResult('telemetry', {
-          status: telSt,
-          summary: exact ? `1:1 UTC_DAY parity (${rTrades} trades, $${rPnl?.toFixed(2)}, MG${rMg})` : `Telemetry drift between /trade and HotCache (${deltaStr})`,
-          expected: exp, actual: act, delta: deltaStr
-        });
-        TE.ingestEvent({
-          level: telSt === 'O' ? 'OK' : telSt === 'D' ? 'DRIFT' : 'ERR',
-          loop: 'L3', quantumId: 'P12', edgeId: 'E04', ms: rTrade.ms,
-          msg: exact ? `Parity 1:1 (${rTrades}t, PnL $${rPnl?.toFixed(2)}, MG${rMg})` : `Parity delta: ${deltaStr}`,
-          payload: { expected: exp, actual: act }
-        });
-      } else {
-        const why = rTrade?.error || hHot?.error || 'Missing /trade or hotcache';
-        TE.updateEdge('E04', { status: 'B', badgeText: 'NO PARITY', lastError: why });
-        TE.setProbeResult('telemetry', { status: 'B', summary: 'Could not compare /trade vs HotCache', expected: 'HTTP 200 both sides', actual: why, delta: 'probe blocked' });
-      }
-
-      // 4. LATENCY BUDGET COMPLIANCE
-      let applyTiming = null;
-      if (rState && Array.isArray(rState.log)) {
-        for (let i = rState.log.length - 1; i >= 0; i--) {
-          const m = String(rState.log[i]).match(/PATCH OK \d+ block\(s\) \[(\d+)ms scan=(\d+) guard=(\d+) graph=(\d+) write=(\d+)\]/);
-          if (m) {
-            applyTiming = { total: +m[1], scan: +m[2], guard: +m[3], graph: +m[4], write: +m[5] };
-            break;
-          }
-        }
-      }
-      const p19St = !applyTiming ? (rt ? 'O' : 'S') : (applyTiming.total <= 40 && applyTiming.graph === 0) ? 'O' : 'D';
-      if (applyTiming) {
-        TE.updateQuantum('P19', { status: p19St, lastMs: applyTiming.total, lastPayload: applyTiming, lastError: p19St === 'O' ? null : applyTiming });
-      }
-      TE.updateEdge('E06', {
-        status: !rt ? 'B' : (p19St === 'D' ? 'D' : 'O'),
-        latencyMs: applyTiming ? applyTiming.total : (rTrade?.ms ?? null),
-        badgeText: applyTiming ? `apply ${applyTiming.total}ms` : (rt ? `${rTrade.ms}ms` : 'ERR')
-      });
-      TE.setProbeResult('latency', {
-        status: p19St === 'S' ? (rt ? 'O' : 'B') : p19St,
-        summary: applyTiming
-          ? `Server apply ${applyTiming.total}ms (scan=${applyTiming.scan} guard=${applyTiming.guard} graph=${applyTiming.graph} write=${applyTiming.write}) | /trade ${rTrade?.ms ?? '--'}ms`
-          : `No recent patch since boot | live /trade RTT ${rTrade?.ms ?? '--'}ms`,
-        expected: 'server apply <=40ms (graph=0ms)',
-        actual: applyTiming || { tradeRttMs: rTrade?.ms ?? null },
-        delta: applyTiming ? (applyTiming.total > 40 ? `+${applyTiming.total - 40}ms over` : '0 over') : 'awaiting next patch'
-      });
-
-      // 5. CRON & KEEP-ALIVE LIVENESS
-      const pingOk = !!(rPing?.ok && rPing.status === 200);
-      const stJson = rStatus?.ok ? rStatus.json : null;
-      const wsUp = stJson ? !!stJson.wsConnected : null;
-      const syncMs = parseIstMs(ht?.last_sync_ist);
-      const syncAgeMin = isNaN(syncMs) ? null : Math.round(((Date.now() - syncMs) / 60000) * 10) / 10;
-      const cronFresh = syncAgeMin != null && syncAgeMin < 10;
-      const liveSt = (!pingOk || wsUp === false) ? 'B' : (cronFresh ? 'O' : 'D');
-
-      TE.updateNode('S3', {
-        status: pingOk && wsUp !== false ? 'O' : 'B',
-        version: (rSha || 'live') + (rBoot ? ' · ' + rBoot.slice(0, 6) : ''),
-        meta: {
-          pingMs: rPing?.ms, uptimeSec: stJson?.uptime, wsConnected: wsUp,
-          feedState: stJson?.feedState, lastRestartEpoch: stJson?.lastRestartEpoch, lagMs: stJson?.lagMs
-        }
-      });
-      TE.updateQuantum('P01', { status: pingOk ? 'O' : 'B', lastMs: rPing?.ms ?? null, lastPayload: { boot: rBoot, uptime: stJson?.uptime, lastRestartEpoch: stJson?.lastRestartEpoch } });
-      TE.setProbeResult('liveness', {
-        status: liveSt,
-        summary: pingOk ? `Render /ping 200 (${rPing.ms}ms), WS=${wsUp}, DEV_HUB sync age ${syncAgeMin ?? '--'}m` : 'Render /ping unreachable or CORS blocked',
-        expected: { pingHttp: 200, wsConnected: true, syncAgeMin: '<10m' },
-        actual: { pingHttp: rPing?.status ?? 0, wsConnected: wsUp, syncAgeMin: syncAgeMin != null ? syncAgeMin + 'm' : 'unknown', err: rPing?.error },
-        delta: liveSt === 'O' ? 'none' : (!pingOk ? 'ping failed' : wsUp === false ? 'Deriv WS down' : '5m cron stale')
-      });
-      // 6. Q v6.0 DEVICE HEARTBEAT & CI SHIZUKU OTA PARITY (fft + q_core workspaces)
-      const qDev = (qDevice && qDevice.ok && qDevice.json && typeof qDevice.json === 'object') ? qDevice.json : null;
-      const qRel = (qRelease && qRelease.ok && qRelease.json && (qRelease.json.name || qRelease.json.tag_name)) ? qRelease.json : null;
-      const relRawName = qRel ? String(qRel.name || qRel.tag_name || '').trim() : '';
-      const relVerMatch = relRawName.match(/v?(\d+\.\d+\.\d+(?:-[\w.]+)?)/i);
-      const relClean = relVerMatch ? relVerMatch[1] : (qRel ? String(qRel.tag_name || '').replace(/^v/i, '').trim() : '');
-      const relTag = relClean ? ('v' + relClean) : (qRel ? String(qRel.tag_name || '').trim() : '');
-      const devVerName = qDev ? String(qDev.verName || '').trim() : '';
-      const devVerCode = qDev && qDev.verCode != null ? Number(qDev.verCode) : 0;
-      const devRepo = qDev ? String(qDev.activeRepo || 'FFTBOT') : '';
-      const devMic = qDev ? String(qDev.micMode || 'norm') : '';
-      const devShiz = !!(qDev && qDev.shizuku);
-      const devA11y = !!(qDev && qDev.a11y);
-      const devFv = !!(qDev && qDev.fastVoice);
-      const devAgeMin = (qDev && qDev.ts) ? Math.round(((Date.now() - Number(qDev.ts)) / 60000) * 10) / 10 : null;
-      const verMatch = !!(devVerName && relClean && (devVerName === relClean || devVerName.startsWith(relClean)));
-      const otaSt = !qDev ? 'S' : (!devA11y ? 'B' : (devShiz && (!relClean || verMatch) ? 'O' : 'D'));
-
-      if (qDev) {
-        const s1PtrBad = !!(gClientKt?.ok && !(urlMatch && renderPtrOk));
-        TE.updateNode('S1', {
-          status: s1PtrBad ? 'B' : (devA11y ? 'O' : 'B'),
-          version: (devVerName ? 'v' + devVerName : (qSha ? 'main@' + qSha : 'Q v6.0')) + (devRepo ? ' · ' + devRepo : ''),
-          lastSeenIst: qDev.updatedIst || '',
-          meta: {
-            verName: devVerName, verCode: devVerCode, activeRepo: devRepo,
-            micMode: devMic, fastVoice: devFv, aiPaneVisible: !!qDev.aiPaneVisible,
-            repoCount: qDev.repoCount, shizuku: devShiz, a11y: devA11y,
-            themeBg: qDev.themeBg, uiRules: qDev.uiRules, heartbeatAgeMin: devAgeMin,
-            devHubUrl: qDevHubUrl, renderUrl: qRenderUrl
-          }
-        });
-      }
-      TE.updateNode('S6', {
-        status: otaSt === 'S' ? (qRel ? 'O' : 'S') : otaSt,
-        version: relTag || (qSha ? 'Q@' + qSha : 'CI OTA'),
-        meta: { latestRelease: relTag || null, publishedAt: qRel?.published_at || null, qHead: qSha, installed: devVerName || null }
-      });
-      TE.updateEdge('E10', {
-        status: otaSt,
-        badgeText: qDev ? ((devVerName ? 'v' + devVerName : 'LIVE') + (devShiz ? ' · SHIZ' : ' · NO-SHIZ')) : (relTag || 'AWAIT Q'),
-        diff: otaSt === 'O' || otaSt === 'S' ? null : {
-          expected: { release: relTag || 'latest', shizuku: true, a11y: true },
-          actual: { installed: devVerName || 'none', verCode: devVerCode, shizuku: devShiz, a11y: devA11y }
-        }
-      });
-      TE.updateQuantum('P04', { status: !qDev ? 'S' : (devA11y ? 'O' : 'B'), lastPayload: qDev || null });
-      TE.updateQuantum('P24', { status: otaSt, lastPayload: { installed: devVerName, verCode: devVerCode, release: relTag, shizuku: devShiz } });
-      TE.setProbeResult('ota', {
-        status: otaSt,
-        summary: qDev
-          ? `Q v${devVerName} (#${devVerCode}) | repo=${devRepo} | mic=${devMic} | shizuku=${devShiz} | a11y=${devA11y} | CI=${relTag || '--'}`
-          : `Awaiting first Q v6.0 heartbeat on /third_eye_audit/q_device.json (CI latest: ${relTag || '--'})`,
-        expected: { release: relTag || 'latest', shizuku: true, a11y: true },
-        actual: qDev ? { verName: devVerName, verCode: devVerCode, activeRepo: devRepo, micMode: devMic, shizuku: devShiz, a11y: devA11y, ageMin: devAgeMin } : 'no heartbeat yet',
-        delta: !qDev ? 'deploy Q v6.0 to start heartbeat' : (otaSt === 'O' ? 'aligned' : (!devA11y ? 'A11y unbound' : (!devShiz ? 'Shizuku offline' : `${devVerName} vs ${relTag}`)))
-      });
-
-      // Mirror live device state into q_core workspace
-      if (qDev) {
-        const micClean = (devMic === 'ide') ? !devFv : devFv;
-        TE.updateNode('S1', { workspace: 'q_core', status: 'O', version: 'v' + devVerName + ' · ' + devRepo, lastSeenIst: qDev.updatedIst || '', meta: qDev });
-        TE.updateNode('S2', { workspace: 'q_core', status: devMic === 'ide' ? 'O' : (devFv ? 'O' : 'D'), version: devFv ? 'FastVoice ON' : (devMic === 'ide' ? 'IDE Mic' : 'PAUSED') });
-        TE.updateNode('S3', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : (devA11y ? 'D' : 'B'), version: (devA11y ? 'A11y✓ ' : 'A11y✕ ') + (devShiz ? 'Shiz✓' : 'Shiz✕') });
-        TE.updateNode('S4', { workspace: 'q_core', status: otaSt, version: relTag || ('v' + devVerName) });
-        TE.updateEdge('E01', { workspace: 'q_core', status: micClean ? 'O' : 'D', badgeText: devMic.toUpperCase() + (devFv ? ' · FV' : ' · G4') });
-        TE.updateEdge('E02', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : (devA11y ? 'D' : 'B'), badgeText: devA11y ? (devShiz ? 'A11Y+SHIZ' : 'NO SHIZ') : 'NO A11Y' });
-        TE.updateEdge('E03', { workspace: 'q_core', status: otaSt, badgeText: devVerName ? 'v' + devVerName : '--' });
-        TE.updateEdge('E04', { workspace: 'q_core', status: devShiz ? 'O' : 'D', badgeText: devShiz ? 'UID 2000' : 'OFFLINE' });
-        TE.updateQuantum('P01', { workspace: 'q_core', status: 'O', lastPayload: { activeRepo: devRepo, repoCount: qDev.repoCount } });
-        TE.updateQuantum('P02', { workspace: 'q_core', status: devA11y ? 'O' : 'B' });
-        TE.updateQuantum('P03', { workspace: 'q_core', status: devShiz ? 'O' : 'D' });
-        TE.updateQuantum('P04', { workspace: 'q_core', status: micClean ? 'O' : 'D', lastPayload: { micMode: devMic, fastVoice: devFv } });
-        TE.updateQuantum('P05', { workspace: 'q_core', status: devMic === 'ide' ? 'O' : (devFv ? 'O' : 'D') });
-        TE.updateQuantum('P06', { workspace: 'q_core', status: 'O', lastPayload: { themeBg: qDev.themeBg, uiRules: qDev.uiRules } });
-        TE.updateQuantum('P07', { workspace: 'q_core', status: otaSt, lastPayload: { installed: devVerName, release: relTag } });
-        TE.updateQuantum('P08', { workspace: 'q_core', status: devA11y && devShiz ? 'O' : 'D' });
-        TE.setProbeResult('ota', { workspace: 'q_core', status: otaSt, summary: `Q v${devVerName} | shizuku=${devShiz} | a11y=${devA11y} | mic=${devMic}`, expected: { release: relTag || 'latest', shizuku: true, a11y: true }, actual: qDev, delta: otaSt === 'O' ? 'aligned' : 'check device' });
-      }
-
-      TE.ingestEvent({
-        level: liveSt === 'O' ? 'OK' : liveSt === 'D' ? 'DRIFT' : 'ERR',
-        loop: 'L1', quantumId: 'P01', nodeId: 'S3', ms: rPing?.ms,
-        msg: `Probe sweep finished | /ping=${rPing?.status ?? 0} (${rPing?.ms ?? 0}ms) | syncAge=${syncAgeMin ?? '?'}m | Q=${devVerName || '--'}`
-      });
-    } finally {
-      running = false;
-    }
-  }
-
-  function startAdapter(c) {
-    if (timer) { clearInterval(timer); timer = null; }
-    const cfg = { ...DEFAULTS, ...(c || {}) };
-    if (!cfg.renderUrl && !cfg.devHubUrl && !cfg.githubOwner) {
-      disconnectFirebase();
-      TE.setMode('STANDBY');
-      return;
-    }
-    connectFirebase(cfg);
-    runAllProbes();
-    const sec = Math.max(10, Number(cfg.pollIntervalSec) || 30);
-    timer = setInterval(runAllProbes, sec * 1000);
-  }
-
-  TE.onRunProbes(() => runAllProbes());
-  TE.onConfigSave(async (c) => {
-    if (!c || !Object.keys(c).length) {
-      if (timer) { clearInterval(timer); timer = null; }
-      disconnectFirebase();
-      TE.setMode('STANDBY');
-      TE.ingestEvent({ level: 'INFO', msg: 'Local vault cleared -> STANDBY (reload page to re-pull from Firebase).' });
-      return;
-    }
-    await saveConfigToFirebase(c);
-    startAdapter(c);
+    else if (act === 'closeCfg') { $('cfg').close(); }
   });
 
-  // Auto-pull from Firebase RTDB on every page load -> instant LIVE mode on any device
-  hydrateConfigFromFirebase().then((c) => startAdapter(c));
+  $('qFilter').addEventListener('input', renderTree);
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input,textarea')) return;
+    if (e.key === 'f' || e.key === 'F') { const b = allNodes().find((n) => nodeHealth(n).code !== 'OK'); if (b) pick(b.id); }
+    else if (e.key === 'r' || e.key === 'R') { vb = { ...FIT }; setVB(); }
+    else if (e.key === 'p' || e.key === 'P') { runWatchtower(true); }
+    else if (e.key === 'Escape') { pick(null); }
+    else if (['1','2','3','4'].includes(e.key)) {
+      const views = ['g','w','m','e'];
+      state.view = views[Number(e.key) - 1];
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
+      renderOverlayView();
+    }
+  });
+
+  // Floating Galaxy Background Canvas
+  const cvs = $('teGalaxyBg'), ctx = cvs.getContext('2d');
+  const stars = [];
+  let cw = 0, ch = 0, mx = 0, my = 0;
+  function resizeBg() {
+    const r = $('C').getBoundingClientRect();
+    cw = cvs.width = Math.max(1, Math.floor(r.width));
+    ch = cvs.height = Math.max(1, Math.floor(r.height));
+    if (!stars.length) {
+      for (let i = 0; i < 68; i++) {
+        stars.push({
+          x: Math.random() * cw, y: Math.random() * ch,
+          vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+          r: Math.random() * 1.5 + 0.5, a: Math.random() * 0.65 + 0.25
+        });
+      }
+    }
+  }
+  window.addEventListener('resize', resizeBg);
+  $('C').addEventListener('pointermove', (e) => { const r = $('C').getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  resizeBg();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function drawBg() {
+    ctx.clearRect(0, 0, cw, ch);
+    const g = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 20, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.6);
+    g.addColorStop(0, 'rgba(0, 4, 50, 0.55)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      if (!reduced) {
+        s.x = (s.x + s.vx + cw) % cw;
+        s.y = (s.y + s.vy + ch) % ch;
+      }
+      ctx.fillStyle = `rgba(0,245,212,${s.a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      for (let j = i + 1; j < stars.length; j++) {
+        const s2 = stars[j];
+        const d = Math.hypot(s.x - s2.x, s.y - s2.y);
+        if (d < 95) {
+          ctx.strokeStyle = `rgba(168,85,247,${((1 - d / 95) * 0.16).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+        }
+      }
+      if (mx && Math.hypot(s.x - mx, s.y - my) < 110) {
+        ctx.strokeStyle = 'rgba(0,255,133,0.18)';
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(mx, my); ctx.stroke();
+      }
+    }
+    if (!reduced) requestAnimationFrame(drawBg);
+  }
+  drawBg();
+
+  connectBlueprintStream();
+  runWatchtower(true);
+  setInterval(() => runWatchtower(false), Math.max(15, CFG.probeSec) * 1000);
 })();
 </script>
-<!-- ===LIVE_ADAPTER_MOUNT_END=== -->
 </body>
 </html>
