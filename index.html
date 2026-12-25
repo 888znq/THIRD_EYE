@@ -992,9 +992,11 @@ logFull();render();
       });
       // 6. Q v6.0 DEVICE HEARTBEAT & CI SHIZUKU OTA PARITY (fft + q_core workspaces)
       const qDev = (qDevice && qDevice.ok && qDevice.json && typeof qDevice.json === 'object') ? qDevice.json : null;
-      const qRel = (qRelease && qRelease.ok && qRelease.json && qRelease.json.tag_name) ? qRelease.json : null;
-      const relTag = qRel ? String(qRel.tag_name).trim() : '';
-      const relClean = relTag.replace(/^v/i, '');
+      const qRel = (qRelease && qRelease.ok && qRelease.json && (qRelease.json.name || qRelease.json.tag_name)) ? qRelease.json : null;
+      const relRawName = qRel ? String(qRel.name || qRel.tag_name || '').trim() : '';
+      const relVerMatch = relRawName.match(/v?(\d+\.\d+\.\d+(?:-[\w.]+)?)/i);
+      const relClean = relVerMatch ? relVerMatch[1] : (qRel ? String(qRel.tag_name || '').replace(/^v/i, '').trim() : '');
+      const relTag = relClean ? ('v' + relClean) : (qRel ? String(qRel.tag_name || '').trim() : '');
       const devVerName = qDev ? String(qDev.verName || '').trim() : '';
       const devVerCode = qDev && qDev.verCode != null ? Number(qDev.verCode) : 0;
       const devRepo = qDev ? String(qDev.activeRepo || 'FFTBOT') : '';
