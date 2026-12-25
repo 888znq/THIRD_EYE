@@ -6,7 +6,7 @@
 <title>THIRD EYE // ACKOFF AUDIT</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:dark;--bg:#080a0f;--sf:#0e121a;--el:#141925;--ln:#1f2738;--la:#2e3b55;--tx:#e6edf7;--mu:#7c8aa3;--S:#64748b;--O:#22c55e;--D:#f59e0b;--B:#ef4444;--A:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace}
+:root{color-scheme:dark;--bg:#000000;--sf:#000432;--el:#232326;--ln:rgba(168,85,247,.26);--la:rgba(0,245,212,.45);--tx:#eef6ff;--mu:#8b9bb8;--S:#64748b;--O:#00FF85;--D:#F59E0B;--B:#FF3D5A;--A:#00F5D4;--P:#A855F7;--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--la) transparent}
 html,body{height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font:12px/1.4 system-ui,"Segoe UI",sans-serif}
 body{display:flex;flex-direction:column}
@@ -39,21 +39,32 @@ svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none;cursor:gra
 #V{flex:1;min-height:0;overflow:auto;margin-top:36px;padding:8px}
 text{font:13px var(--mono);fill:var(--tx);pointer-events:none}
 .n,.e{cursor:pointer}
-.n rect{fill:var(--sf);stroke:var(--la);vector-effect:non-scaling-stroke}
-#g .n:nth-child(1 of .n) rect{fill:rgb(255, 99, 71)}
-#g .n:nth-child(2 of .n) rect{fill:rgb(70, 130, 180)}
-#g .n:nth-child(3 of .n) rect{fill:rgb(50, 205, 50)}
-#g .n:nth-child(4 of .n) rect{fill:rgb(255, 215, 0)}
-#g .n:nth-child(5 of .n) rect{fill:rgb(138, 43, 226)}
-#g .n:nth-child(6 of .n) rect{fill:rgb(0, 206, 209)}
-#g .n text{text-shadow:0 1px 2px rgba(0,0,0,.75)}
-.n.B rect,.n.D rect{stroke:currentColor}.n path{fill:currentColor}
+@keyframes teFloat{0%,100%{transform:translateY(0px)}50%{transform:translateY(-4px)}}
+@keyframes teFlow{to{stroke-dashoffset:-36}}
+#g .n{will-change:transform}
+#g .n.te-f0{animation:teFloat 6.2s ease-in-out infinite}
+#g .n.te-f1{animation:teFloat 6.8s ease-in-out -1.1s infinite}
+#g .n.te-f2{animation:teFloat 7.4s ease-in-out -2.2s infinite}
+#g .n.te-f3{animation:teFloat 6.5s ease-in-out -3.3s infinite}
+#g .n.te-f4{animation:teFloat 7.1s ease-in-out -4.4s infinite}
+#g .n.te-f5{animation:teFloat 6.9s ease-in-out -5.1s infinite}
+@media(prefers-reduced-motion:reduce){#g .n,#g .e .aura{animation:none!important}}
+.n rect.core{fill:url(#teCoreGrad);stroke:rgba(0,245,212,.38);stroke-width:1.2;rx:10;ry:10;vector-effect:non-scaling-stroke}
+.n.O rect.core{stroke:rgba(0,255,133,.72);filter:url(#teGlowO)}
+.n.A rect.core{stroke:rgba(0,245,212,.75);filter:url(#teGlowA)}
+.n.D rect.core{stroke:rgba(245,158,11,.85);filter:url(#teGlowD)}
+.n.B rect.core{stroke:rgba(255,61,90,.95);filter:url(#teGlowB)}
+.n .aura-halo{opacity:.28;pointer-events:none}
+.n.O .aura-halo,.n.D .aura-halo,.n.B .aura-halo{opacity:.48}
+#g .n text{text-shadow:0 0 8px rgba(0,0,0,.95)}
+.n path{fill:currentColor}
 .e path{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+.e .aura{stroke-width:5;opacity:.22;stroke-dasharray:10 8;animation:teFlow 1.8s linear infinite;pointer-events:none}
 .e .hit{stroke:transparent;stroke-width:14}
-.e rect{fill:var(--bg);stroke:currentColor}
+.e rect{fill:rgba(0,4,50,.92);stroke:currentColor;rx:5;ry:5}
 .e text{fill:currentColor;font-weight:700;text-anchor:middle}
-.e.B path:not(.hit){stroke-width:4;stroke-dasharray:8 4}
-.e.hl path:not(.hit){stroke-width:5}.n.hl rect{stroke:var(--A);stroke-width:3}
+.e.B path:not(.hit){stroke-width:3.2;stroke-dasharray:8 4}
+.e.hl path:not(.hit){stroke-width:4.5}.n.hl rect.core{stroke:var(--A);stroke-width:2.6;filter:url(#teGlowA)}
 .dim{opacity:.15}.nolab .e rect,.nolab .e text{display:none}
 table{border-collapse:collapse}th,td{border:1px solid var(--ln);padding:4px 6px;text-align:left;vertical-align:top}
 .mx th{font:11px var(--mono);background:var(--sf);cursor:pointer}.mx td{text-align:center;color:var(--la)}
@@ -92,8 +103,9 @@ dialog p{margin:8px 0}
 <span class="sp"></span><span id="loops"></span><span class="sp"></span>
 <span id="md" hidden></span>
 <select id="sim" aria-label="Simulate">
-<option value="">SIMULATE</option><option value="reset">Reset Standby</option><option value="nom">Replay Nominal Run</option><option value="e04">Inject E04 PnL Drift</option><option value="e03">Inject E03 URL Pointer Fault</option><option value="p19">Inject P19 Latency Spike</option>
+<option value="">SIMULATE</option><option value="vnext">vNext Patch Loop Demo</option><option value="reset">Reset Standby</option><option value="nom">Replay Nominal Run</option><option value="e04">Inject E04 PnL Drift</option><option value="e03">Inject E03 URL Pointer Fault</option><option value="p19">Inject P19 Latency Spike</option>
 </select>
+<button id="teSimVNextBtn" type="button" style="border-color:rgba(168,85,247,.7);color:#A855F7;font-weight:700" title="Run 5-step Q vNext patching loop simulation">SIM vNext</button>
 <button data-act="probes">RUN PROBES</button>
 <button data-act="snap">COPY FULL SNAPSHOT</button>
 <button data-act="cfg">CONFIG</button>
@@ -117,22 +129,50 @@ body.te-focus #g{flex:1 1 100%!important;height:100%!important}
 #g .e.B rect{stroke:#ff3b5c!important;fill:rgba(255,59,92,.2)!important;animation:teErrPulse 1.1s ease-in-out infinite}
 #g .n.B rect{stroke:#ff3b5c!important;stroke-width:2.2!important;animation:teErrPulse 1.1s ease-in-out infinite}
 #g .te-ring{fill:none;stroke:#ff3b5c;animation:teRing 1.3s ease-out infinite;pointer-events:none}
-#teErrHud{position:absolute;right:12px;bottom:12px;z-index:50;max-width:420px;min-width:260px;background:rgba(15,10,16,.94);border:1px solid rgba(255,59,92,.7);border-left:4px solid #ff3b5c;border-radius:8px;padding:10px 12px;color:#f8fafc;font:12px/1.4 ui-monospace,monospace;box-shadow:0 8px 28px rgba(255,59,92,.28)}
-#teErrHud.drift{border-color:rgba(245,158,11,.7);border-left-color:#f59e0b;box-shadow:0 8px 28px rgba(245,158,11,.22)}
+#C{background:#000000!important}
+#teGalaxyBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#g{position:relative;z-index:1;background:transparent!important}
+#tabs,#zm{z-index:5}
+#teErrHud{position:absolute;right:12px;bottom:92px;z-index:50;max-width:420px;min-width:260px;background:rgba(0,4,50,.94);border:1px solid rgba(255,61,90,.75);border-left:4px solid #FF3D5A;border-radius:8px;padding:10px 12px;color:#f8fafc;font:12px/1.4 ui-monospace,monospace;box-shadow:0 8px 28px rgba(255,61,90,.28)}
+#teErrHud.drift{border-color:rgba(245,158,11,.75);border-left-color:#F59E0B;box-shadow:0 8px 28px rgba(245,158,11,.22)}
 #teErrHud .te-eh-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-#teErrHud .te-eh-dot{width:9px;height:9px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c;flex:0 0 auto;animation:teErrPulse 1s infinite}
-#teErrHud.drift .te-eh-dot{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
+#teErrHud .te-eh-dot{width:9px;height:9px;border-radius:50%;background:#FF3D5A;box-shadow:0 0 10px #FF3D5A;flex:0 0 auto;animation:teErrPulse 1s infinite}
+#teErrHud.drift .te-eh-dot{background:#F59E0B;box-shadow:0 0 10px #F59E0B}
 #teErrHud .te-eh-title{font-weight:700;color:#ff8fa3;font-size:11px;letter-spacing:.4px}
 #teErrHud.drift .te-eh-title{color:#fcd34d}
 #teErrHud .te-eh-close{margin-left:auto;background:none;border:none;color:#94a3b8;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
 #teErrHud .te-eh-msg{color:#f1f5f9;word-break:break-word;margin-bottom:6px}
 #teErrHud .te-eh-det{color:#cbd5e1;font-size:11px;background:rgba(255,255,255,.05);padding:5px 7px;border-radius:5px;margin-bottom:7px;max-height:76px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 #teErrHud .te-eh-fix{background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.35);border-radius:5px;padding:6px 8px;color:#99f6e4;font-size:11px}
-#teErrHud .te-eh-fix b{color:#00f5d4}
+#teErrHud .te-eh-fix b{color:#00F5D4}
+#teVNextHud{position:absolute;right:12px;bottom:10px;z-index:40;background:rgba(0,4,50,.88);backdrop-filter:blur(8px);border:1px solid rgba(0,245,212,.35);border-radius:8px;padding:7px 10px;color:#eef6ff;font:10px/1.3 var(--mono);box-shadow:0 6px 24px rgba(0,0,0,.7),0 0 16px rgba(168,85,247,.18);max-width:calc(100% - 170px);overflow:hidden}
+#teVNextHud .vn-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;white-space:nowrap}
+#teVNextHud .vn-title{font-weight:700;color:#00F5D4;letter-spacing:.6px}
+#teVNextHud .vn-gate{padding:1px 6px;border-radius:3px;border:1px solid rgba(100,116,139,.6);color:#94a3b8;font-weight:700}
+#teVNextHud .vn-gate.ok{border-color:#00FF85;color:#00FF85;box-shadow:0 0 8px rgba(0,255,133,.3)}
+#teVNextHud .vn-gate.run{border-color:#00F5D4;color:#00F5D4;box-shadow:0 0 8px rgba(0,245,212,.3)}
+#teVNextHud .vn-gate.warn{border-color:#F59E0B;color:#F59E0B;box-shadow:0 0 8px rgba(245,158,11,.35)}
+#teVNextHud .vn-gate.fail{border-color:#FF3D5A;color:#FF3D5A;box-shadow:0 0 8px rgba(255,61,90,.4)}
+#teVNextHud .vn-lat{margin-left:auto;color:#A855F7;font-weight:700}
+#teVNextHud .vn-steps{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#teVNextHud .vn-st{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(35,35,38,.85);border:1px solid rgba(100,116,139,.35);color:#8b9bb8;transition:all .2s}
+#teVNextHud .vn-st i{width:6px;height:6px;border-radius:50%;background:#475569;display:inline-block}
+#teVNextHud .vn-arr{color:rgba(168,85,247,.55);font-size:9px}
+#teVNextHud .vn-st.active{border-color:#00F5D4;color:#eef6ff;box-shadow:0 0 10px rgba(0,245,212,.35)}
+#teVNextHud .vn-st.active i{background:#00F5D4;box-shadow:0 0 8px #00F5D4}
+#teVNextHud .vn-st.ok{border-color:#00FF85;color:#00FF85}
+#teVNextHud .vn-st.ok i{background:#00FF85;box-shadow:0 0 8px #00FF85}
+#teVNextHud .vn-st.warn{border-color:#F59E0B;color:#F59E0B;box-shadow:0 0 10px rgba(245,158,11,.35)}
+#teVNextHud .vn-st.warn i{background:#F59E0B;box-shadow:0 0 8px #F59E0B}
+#teVNextHud .vn-st.fail{border-color:#FF3D5A;color:#FF3D5A;box-shadow:0 0 10px rgba(255,61,90,.45)}
+#teVNextHud .vn-st.fail i{background:#FF3D5A;box-shadow:0 0 8px #FF3D5A}
+#teVNextHud .vn-det{margin-top:4px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:460px}
 </style>
+<canvas id="teGalaxyBg" aria-hidden="true"></canvas>
 <div id="tabs"><button data-view="g">INTERACTION GRAPH</button><button data-view="m">CROSS-DEPENDENCY MATRIX</button><button data-view="p">ACTIVE EDGE PROBES</button><button id="teFocusBtn" type="button" title="Hide or unhide other panels">HIDE OTHERS</button></div>
-<svg id="g" viewBox="-10 30 850 540"><defs id="defs"></defs><g id="gg"></g><g id="fx"></g></svg>
+<svg id="g" viewBox="-10 30 850 540"><defs id="defs"></defs><defs id="teGalaxyDefs"><linearGradient id="teCoreGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#050b3a" stop-opacity="0.96"/><stop offset="60%" stop-color="#0a0e24" stop-opacity="0.94"/><stop offset="100%" stop-color="#14141a" stop-opacity="0.96"/></linearGradient><radialGradient id="teHaloO" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00FF85" stop-opacity="0.45"/><stop offset="100%" stop-color="#00FF85" stop-opacity="0"/></radialGradient><radialGradient id="teHaloA" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00F5D4" stop-opacity="0.42"/><stop offset="100%" stop-color="#00F5D4" stop-opacity="0"/></radialGradient><radialGradient id="teHaloD" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.48"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient><radialGradient id="teHaloB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FF3D5A" stop-opacity="0.55"/><stop offset="100%" stop-color="#FF3D5A" stop-opacity="0"/></radialGradient><radialGradient id="teHaloS" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#A855F7" stop-opacity="0.32"/><stop offset="100%" stop-color="#A855F7" stop-opacity="0"/></radialGradient><filter id="teGlowO" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowA" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowD" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="teGlowB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g><g id="fx"></g></svg>
 <div id="teErrHud" hidden><div class="te-eh-top"><span class="te-eh-dot"></span><span class="te-eh-title" id="teErrTitle">FAULT DETECTED</span><button class="te-eh-close" id="teErrClose" type="button" aria-label="Dismiss">×</button></div><div class="te-eh-msg" id="teErrMsg"></div><div class="te-eh-det" id="teErrDet" hidden></div><div class="te-eh-fix" id="teErrFix"></div></div>
+<div id="teVNextHud" aria-label="Q vNext Patching Loop Telemetry"><div class="vn-top"><span class="vn-title">Q vNext LOOP</span><span class="vn-gate" id="vnGate">IDLE</span><span class="vn-lat" id="vnLat">--ms</span></div><div class="vn-steps"><span class="vn-st" data-vn="ast"><i></i>AST MAP</span><span class="vn-arr">→</span><span class="vn-st" data-vn="ai"><i></i>AI GEN</span><span class="vn-arr">→</span><span class="vn-st" data-vn="pre"><i></i>PREFLIGHT</span><span class="vn-arr">→</span><span class="vn-st" data-vn="heal"><i></i>SELF-HEAL</span><span class="vn-arr">→</span><span class="vn-st" data-vn="live"><i></i>ATOMIC LIVE</span></div><div class="vn-det" id="vnDet">Awaiting Q vNext telemetry or SIM vNext</div></div>
 <div id="V" hidden></div>
 <script>
 (function(){
@@ -234,22 +274,186 @@ if(/mic|fastvoice|rms=0/i.test(m)) return 'Verify Universal Mic Arbitration: Nor
     }
   };
 
-  var teNodeColors = ['rgb(255, 99, 71)', 'rgb(70, 130, 180)', 'rgb(50, 205, 50)', 'rgb(255, 215, 0)', 'rgb(138, 43, 226)', 'rgb(0, 206, 209)', 'rgb(255, 105, 180)', 'rgb(255, 140, 0)'];
-  function applyTeNodeColors(){
-    var nodes = document.querySelectorAll('#g .n');
-    for(var i = 0; i < nodes.length; i++){
-      var color = teNodeColors[i] || ('hsl(' + ((i * 137.508) % 360).toFixed(0) + ', 70%, 50%)');
-      var rects = nodes[i].querySelectorAll('rect');
-      for(var j = 0; j < rects.length; j++){
-        rects[j].style.fill = color;
+    /* Deep-Space Floating Galaxy Canvas */
+  (function initGalaxy(){
+    var cv = document.getElementById('teGalaxyBg');
+    var host = document.getElementById('C');
+    if(!cv || !host) return;
+    var ctx = cv.getContext('2d');
+    if(!ctx) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)');
+    var W = 1, H = 1, stars = [], nodes = [], ptr = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    function seed(){
+      stars = []; nodes = [];
+      for(var i = 0; i < 110; i++){
+        var layer = (i % 3) + 1;
+        stars.push({ x: Math.random() * W, y: Math.random() * H, r: 0.5 + layer * 0.45, l: layer, p: Math.random() * 6.28, s: 0.008 + Math.random() * 0.02 });
+      }
+      for(var j = 0; j < 26; j++){
+        nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.24, vy: (Math.random() - 0.5) * 0.24, c: j % 3 === 0 ? '#00F5D4' : (j % 3 === 1 ? '#A855F7' : '#00FF85') });
       }
     }
+    function resize(){
+      var r = host.getBoundingClientRect();
+      W = Math.max(1, Math.floor(r.width));
+      H = Math.max(1, Math.floor(r.height));
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if(!stars.length) seed();
+    }
+    resize();
+    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(host);
+    else window.addEventListener('resize', resize);
+    host.addEventListener('pointermove', function(e){
+      var r = host.getBoundingClientRect();
+      if(r.width && r.height){ ptr.tx = (e.clientX - r.left) / r.width; ptr.ty = (e.clientY - r.top) / r.height; }
+    }, { passive: true });
+    function frame(t){
+      ptr.x += (ptr.tx - ptr.x) * 0.05;
+      ptr.y += (ptr.ty - ptr.y) * 0.05;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+      var ox = (ptr.x - 0.5) * 28, oy = (ptr.y - 0.5) * 20;
+      var g1 = ctx.createRadialGradient(W * 0.28 + ox, H * 0.3 + oy, 10, W * 0.28 + ox, H * 0.3 + oy, Math.max(W, H) * 0.55);
+      g1.addColorStop(0, 'rgba(168,85,247,0.14)'); g1.addColorStop(0.55, 'rgba(0,4,50,0.18)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+      var g2 = ctx.createRadialGradient(W * 0.76 - ox * 0.8, H * 0.72 - oy * 0.8, 10, W * 0.76 - ox * 0.8, H * 0.72 - oy * 0.8, Math.max(W, H) * 0.48);
+      g2.addColorStop(0, 'rgba(0,245,212,0.10)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+      for(var i = 0; i < stars.length; i++){
+        var s = stars[i];
+        var sx = (s.x + ox * (s.l * 0.28) + W) % W;
+        var sy = (s.y + oy * (s.l * 0.28) + H) % H;
+        var a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.0015 * s.l + s.p));
+        ctx.fillStyle = s.l === 3 ? 'rgba(0,245,212,' + a.toFixed(2) + ')' : 'rgba(238,246,255,' + (a * 0.85).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, 6.283); ctx.fill();
+      }
+      var calmNow = reduce && reduce.matches;
+      for(var j = 0; j < nodes.length; j++){
+        var n = nodes[j];
+        if(!calmNow){ n.x += n.vx; n.y += n.vy; if(n.x < 0 || n.x > W) n.vx *= -1; if(n.y < 0 || n.y > H) n.vy *= -1; }
+        for(var k = j + 1; k < nodes.length; k++){
+          var m = nodes[k], dx = n.x - m.x, dy = n.y - m.y, d2 = dx * dx + dy * dy;
+          if(d2 < 14400){
+            var al = (1 - Math.sqrt(d2) / 120) * 0.22;
+            ctx.strokeStyle = 'rgba(0,245,212,' + al.toFixed(3) + ')';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(n.x + ox * 0.35, n.y + oy * 0.35); ctx.lineTo(m.x + ox * 0.35, m.y + oy * 0.35); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = n.c; ctx.globalAlpha = 0.72;
+        ctx.beginPath(); ctx.arc(n.x + ox * 0.35, n.y + oy * 0.35, 1.5, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      if(!calmNow) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* Q vNext Floating HUD Telemetry Controller */
+  var vnGate = document.getElementById('vnGate');
+  var vnLat = document.getElementById('vnLat');
+  var vnDet = document.getElementById('vnDet');
+  var vnOrder = ['ast', 'ai', 'pre', 'heal', 'live'];
+  function setVnStage(stage, state, gateText, gateCls, detail, latMs){
+    var idx = vnOrder.indexOf(stage);
+    var els = document.querySelectorAll('#teVNextHud .vn-st');
+    for(var i = 0; i < els.length; i++){
+      var k = els[i].getAttribute('data-vn');
+      var ki = vnOrder.indexOf(k);
+      els[i].classList.remove('active', 'ok', 'warn', 'fail');
+      if(ki < idx && state !== 'idle') els[i].classList.add('ok');
+      else if(k === stage && state && state !== 'idle') els[i].classList.add(state);
+    }
+    if(vnGate){ vnGate.textContent = gateText || 'IDLE'; vnGate.className = 'vn-gate' + (gateCls ? ' ' + gateCls : ''); }
+    if(vnLat && latMs != null) vnLat.textContent = latMs + 'ms';
+    if(vnDet && detail) vnDet.textContent = detail;
   }
-  var ggEl = document.getElementById('gg');
-  if(ggEl && typeof MutationObserver !== 'undefined'){
-    new MutationObserver(applyTeNodeColors).observe(ggEl, { childList: true, subtree: false });
-  }
-  applyTeNodeColors();
+  window.__teVNextSet = setVnStage;
+  window.__teVNextUpdate = function(ev){
+    if(!ev) return;
+    var q = String(ev.quantumId || '').toUpperCase();
+    var m = String(ev.msg || '');
+    var txt = q + ' ' + m;
+    var lat = ev.ms != null ? ev.ms : null;
+    var api = window.__teApi;
+    if(/VERIFIED LIVE|HOT-APPLY|ATOMIC GITHUB COMMIT|P20|P21/i.test(txt)){
+      setVnStage('live', 'ok', 'VERIFIED LIVE', 'ok', m || 'Atomic commit verified live', lat);
+      if(api){ api.pulse('E06', 'O'); api.pulse('E07', 'O'); }
+    } else if(/SELF-REPAIR|SELF-HEAL|CIRCUIT BREAKER|P17/i.test(txt)){
+      var isFail = /CIRCUIT BREAKER|FAIL|ERR/i.test(txt) || ev.level === 'ERR';
+      setVnStage('heal', isFail ? 'fail' : 'warn', isFail ? 'BREAKER' : 'SELF-HEAL', isFail ? 'fail' : 'warn', m || 'Zero-Human Self-Heal retry', lat);
+      if(api) api.pulse('E05', isFail ? 'B' : 'D');
+    } else if(/PREFLIGHT|SYNTAX GATE|GATE BLOCKED/i.test(txt)){
+      var blocked = /FAIL|BLOCKED/i.test(txt) || ev.level === 'ERR';
+      setVnStage('pre', blocked ? 'fail' : 'ok', blocked ? 'GATE BLOCKED' : 'PREFLIGHT PASS', blocked ? 'fail' : 'ok', m || 'Pre-Flight Syntax Gate', lat);
+      if(api) api.pulse('E06', blocked ? 'B' : 'O');
+    } else if(/PATCH GENERATED|AI GEN|P16/i.test(txt)){
+      setVnStage('ai', 'active', 'AI GEN', 'run', m || 'Patch diff emitted', lat);
+      if(api) api.pulse('E05', 'A');
+    } else if(/AST|SLICE|META-MAP|P15/i.test(txt)){
+      setVnStage('ast', 'active', 'AST HIT', 'run', m || '0ms AST Meta-Map slice', lat);
+      if(api) api.pulse('E06', 'A');
+    }
+  };
+
+  window.__teRunVNextSim = function(){
+    var api = window.__teApi;
+    if(!api) return;
+    api.clearTimers();
+    api.setMode('SIMULATION');
+    var steps = [
+      [0, function(){
+        api.up('nodes', 'S1', { status: 'O', version: 'vNext-AST' });
+        api.up('edges', 'E06', { status: 'O', latencyMs: 12, badgeText: 'AST 12ms' });
+        api.up('quanta', 'P15', { status: 'O', lastMs: 12 });
+        api.ingest({ level: 'INFO', loop: 'L4', quantumId: 'P15', edgeId: 'E06', nodeId: 'S1', ms: 12, msg: 'AST Meta-Map hit: 0ms RAM slice (index.html)' });
+      }],
+      [1100, function(){
+        api.up('nodes', 'S2', { status: 'O', version: 'G4-vNext' });
+        api.up('edges', 'E05', { status: 'O', latencyMs: 185, badgeText: 'AI 185ms' });
+        api.ingest({ level: 'INFO', loop: 'L4', quantumId: 'P16', edgeId: 'E05', nodeId: 'S2', ms: 185, msg: 'Patch generated: ==== FILE: index.html ====' });
+      }],
+      [2200, function(){
+        api.up('edges', 'E06', { status: 'B', latencyMs: 19, badgeText: 'GATE BLOCKED' });
+        api.up('quanta', 'P19', { status: 'B', lastMs: 19 });
+        api.ingest({ level: 'ERR', loop: 'L4', quantumId: 'P19', edgeId: 'E06', nodeId: 'S3', ms: 19, msg: 'vNext preflight FAIL: GATE BLOCKED (unclosed brace)' });
+      }],
+      [3500, function(){
+        if(hud) hud.hidden = true;
+        api.up('edges', 'E05', { status: 'D', latencyMs: 210, badgeText: 'SELF-HEAL' });
+        api.up('quanta', 'P17', { status: 'D', lastMs: 210 });
+        api.ingest({ level: 'DRIFT', loop: 'L4', quantumId: 'P17', edgeId: 'E05', nodeId: 'S2', ms: 210, msg: 'Self-repair retry #1: Zero-Human AST anchor fix' });
+      }],
+      [4800, function(){
+        if(hud) hud.hidden = true;
+        api.up('edges', 'E05', { status: 'O', latencyMs: 140, badgeText: 'OK 140ms' });
+        api.up('edges', 'E06', { status: 'O', latencyMs: 14, badgeText: 'PASS 14ms' });
+        api.up('quanta', 'P17', { status: 'O', lastMs: 140 });
+        api.up('quanta', 'P19', { status: 'O', lastMs: 14 });
+        api.ingest({ level: 'OK', loop: 'L4', quantumId: 'P19', edgeId: 'E06', nodeId: 'S3', ms: 14, msg: 'vNext preflight PASS: 0 syntax faults' });
+      }],
+      [6000, function(){
+        api.up('nodes', 'S3', { status: 'O', version: 'LIVE' });
+        api.up('nodes', 'S5', { status: 'O', version: 'SHA-OK' });
+        api.up('edges', 'E07', { status: 'O', latencyMs: 310, badgeText: 'ATOMIC 310ms' });
+        api.up('quanta', 'P20', { status: 'O', lastMs: 180 });
+        api.up('quanta', 'P21', { status: 'O', lastMs: 310 });
+        api.ingest({ level: 'OK', loop: 'L4', quantumId: 'P21', edgeId: 'E07', nodeId: 'S5', ms: 310, msg: 'Atomic GitHub commit VERIFIED LIVE on main' });
+      }]
+    ];
+    for(var i = 0; i < steps.length; i++){
+      api.addTimer(setTimeout(steps[i][1], steps[i][0]));
+    }
+  };
+
+  var simBtn = document.getElementById('teSimVNextBtn');
+  if(simBtn) simBtn.addEventListener('click', function(){ window.__teRunVNextSim(); });
+  var simSel = document.getElementById('sim');
+  if(simSel) simSel.addEventListener('change', function(){
+    if(simSel.value === 'vnext'){ simSel.value = ''; window.__teRunVNextSim(); }
+  });
 })();
 </script>
 <div id="zm"><button data-act="zin">+</button><button data-act="zout">−</button><button data-act="fit">FIT</button><button data-act="lab">LABELS</button></div>
@@ -368,8 +572,8 @@ const ms=v=>v>=1e4?Math.round(v/1e3)+'s':v+'ms';
 const badge=e=>e.id+' · '+(e.badgeText||(e.latencyMs!=null?ms(e.latencyMs):'--'));
 function graph(){const rs=sel?hits(sel):loop!=='ALL'?loopSet():null,cls=x=>x.status+(rs&&!rs.has(x.id)?' dim':'')+(sel===x.id?' hl':'');
 if(window.__teSyncFault)window.__teSyncFault(w);
-return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}${e.status==='B'?`<circle class="te-ring" cx="${e.bx}" cy="${e.by}" r="10"/>`:''}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
-+w.nodes.map(n=>`<g class="n ${cls(n)}" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x} ${n.y}h6v76h-6z"/>${n.status==='B'?`<circle class="te-ring" cx="${n.x+n.w-14}" cy="${n.y+16}" r="8"/>`:''}<text x="${n.x+13}" y="${n.y+22}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+13}" y="${n.y+43}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+13}" y="${n.y+64}" style="fill:currentColor">${WORD[n.status]}</text></g>`).join('')}
+return w.edges.map(e=>{const t=badge(e),W=t.length*7.9+10,m=`url(#m${e.status})`;return`<g class="e ${cls(e)}" data-id="${e.id}"><title>${esc(e.label)}</title>${e.d.split(';').map(d=>`<path class="hit" d="${d}"/><path class="aura" d="${d}"/><path d="${d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:''}/>`).join('')}${e.status==='B'?`<circle class="te-ring" cx="${e.bx}" cy="${e.by}" r="10"/>`:''}<rect x="${e.bx-W/2}" y="${e.by-11}" width="${W}" height="22"/><text x="${e.bx}" y="${e.by+4}">${esc(t)}</text></g>`}).join('')
++w.nodes.map((n,i)=>{const cx=n.x+n.w/2,cy=n.y+38,halo=`url(#teHalo${n.status})`;return`<g class="n te-f${i%6} ${cls(n)}" data-id="${n.id}"><ellipse class="aura-halo" cx="${cx}" cy="${cy}" rx="${n.w*0.62}" ry="52" fill="${halo}"/><rect class="core" x="${n.x}" y="${n.y}" width="${n.w}" height="76"/><path d="M${n.x+2} ${n.y+10}h4v56h-4z"/>${n.status==='B'?`<circle class="te-ring" cx="${n.x+n.w-14}" cy="${n.y+16}" r="8"/>`:''}<circle cx="${n.x+n.w-14}" cy="${n.y+16}" r="3.5" fill="currentColor"/><text x="${n.x+14}" y="${n.y+23}" style="font-weight:700">${n.id} ${esc(n.name)}</text><text x="${n.x+14}" y="${n.y+44}" style="fill:var(--mu)">${esc(n.version||'ver --')}</text><text x="${n.x+14}" y="${n.y+64}" style="fill:currentColor;font-weight:700">${WORD[n.status]}</text></g>`}).join('')}
 function tree(){const f=$('q').value.trim().toLowerCase();return['Boot & Pre-Warm','Session Init','Telemetry Parity','Hot-Apply + Push','Server Patch & Meta'].map((title,i)=>{const L='L'+(i+1),all=w.quanta.filter(q=>q.loop===L);if(!all.length||loop!=='ALL'&&loop!==L)return'';
 const hit=all.filter(q=>[q.id,q.label,q.edge,...q.files].join(' ').toLowerCase().includes(f));if(!hit.length)return'';
 return`<button class="lh" data-fold="${L}"><i class="dot ${worst(all)}"></i>${L} ${title}<span class="sp"></span><span class="m">${all.filter(q=>q.status==='O').length}/${all.length}</span></button>`+(folded.has(L)&&!f?'':hit.map(q=>{const over=q.budgetMs&&q.lastMs>q.budgetMs;return`<div class="qr ${'DB'.includes(q.status)?'x'+q.status:''} ${sel===q.id?'sel':''}" data-id="${q.id}" tabindex="0" title="${esc(q.label)}: ${WORD[q.status]}"><b class="m">${q.id}</b><i class="dot ${q.status}"></i><span>${esc(q.label)}</span><span class="m ${over?'D':'mu'}">${esc(q.lastMs??'--')}${q.budgetMs?' / '+q.budgetMs:''}ms</span>${q.budgetMs?`<div class="bar ${q.status}"><i style="width:${Math.min(100,(+q.lastMs||0)/q.budgetMs*100)}%"></i></div>`:''}</div>`}).join(''))}).join('')||'<p class="pad">No quanta to show. Clear the filter or pick FFTBOT + Q Pipeline.</p>'}
@@ -419,13 +623,18 @@ if(filt==='SEL'&&shown!==sel){shown=sel;logFull()}}
 
 const svgEl=n=>document.createElementNS($('g').namespaceURI,n);
 function pulse(id,k){const e=byId(w.edges,id);if(!e||document.hidden||calm.matches)return;
-const isErr=k==='B',p=svgEl('path'),c=svgEl('circle'),r=isErr?svgEl('circle'):null;p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');c.setAttribute('r',isErr?9:7);c.style.fill=isErr?'#ff3b5c':`var(--${k})`;if(isErr){c.style.filter='drop-shadow(0 0 8px #ff3b5c)';r.setAttribute('class','te-ring');r.setAttribute('cx',e.bx);r.setAttribute('cy',e.by);r.setAttribute('r',10);$('fx').append(r)}
-$('fx').append(p,c);
-const dur=isErr?750:450,len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/dur),pt=p.getPointAtLength(n*len);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);n<1?requestAnimationFrame(step):(p.remove(),c.remove(),r&&setTimeout(()=>r.remove(),1400))})(performance.now())}
+const isErr=k==='B',col=isErr?'#FF3D5A':`var(--${k})`,p=svgEl('path'),r=isErr?svgEl('circle'):null;
+p.setAttribute('d',e.d.split(';')[0]);p.setAttribute('fill','none');
+const beads=[0,0.035,0.07,0.105].map((off,idx)=>{const c=svgEl('circle');c.setAttribute('r',Math.max(2,(isErr?8.5:6.5)-idx*1.6));c.style.fill=col;c.style.opacity=String(1-idx*0.24);if(idx===0)c.style.filter=`drop-shadow(0 0 8px ${col})`;return{c,off}});
+if(isErr){r.setAttribute('class','te-ring');r.setAttribute('cx',e.bx);r.setAttribute('cy',e.by);r.setAttribute('r',10);$('fx').append(r)}
+$('fx').append(p,...beads.map(b=>b.c));
+const dur=isErr?780:520,len=p.getTotalLength();let t0;(function step(t){t0??=t;const n=Math.min(1,(t-t0)/dur);beads.forEach(b=>{const bn=Math.max(0,n-b.off),pt=p.getPointAtLength(bn*len);b.c.setAttribute('cx',pt.x);b.c.setAttribute('cy',pt.y)});n<1?requestAnimationFrame(step):(p.remove(),beads.forEach(b=>b.c.remove()),r&&setTimeout(()=>r.remove(),1400))})(performance.now())}
 function ingest(ev={}){const t=db[ev.workspace]||db.fft,l={ts:ev.ts??Date.now(),level:String(ev.level||'INFO').toUpperCase(),loop:ev.loop,quantumId:ev.quantumId,edgeId:ev.edgeId,nodeId:ev.nodeId,ms:ev.ms,msg:ev.msg||'',payload:ev.payload};
 t.logs.push(l);t.logs.length>2000&&t.logs.splice(0,500);
+if(window.__teVNextUpdate)window.__teVNextUpdate(l);
 if(l.level==='ERR'||l.level==='DRIFT'){if(l.edgeId)pulse(l.edgeId,l.level==='ERR'?'B':'D');if(window.__teShowErr)window.__teShowErr(l);}
 if(t===w){logAdd(l);l.edgeId&&pulse(l.edgeId,LV[l.level]||'A')}paint()}
+window.__teApi={up,ingest,pulse,setMode:m=>{mode=m;paint()},clearTimers:()=>{timers.forEach(clearTimeout);timers=[]},addTimer:t=>timers.push(t),ws:()=>w};
 const note=(msg,level='INFO')=>ingest({level,msg,workspace:w.id});
 function up(kind,id,p={}){const x=byId((db[p.workspace]||db.fft)[kind],id);if(!x)return false;Object.assign(x,p,{id});p.status!=null&&(x.status=K(p.status));x.updated=ist();paint();return true}
 function setProbe(k,r={}){const p=(db[r.workspace]||db.fft).probes[k];if(!p)return false;Object.assign(p,r);r.status!=null&&(p.status=K(r.status));p.checkedAtIst=r.checkedAtIst||ist();paint();return true}
